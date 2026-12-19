@@ -217,7 +217,14 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
    <p style="margin:0 0 10px;font-size:12px;color:#eee5ff">Email va telefon raqami orqali kirish yoki yangi hisob yaratish.</p>
    <button id="lumi-account-open" class="lf-btn" type="button" style="width:100%;min-height:44px">Kirish / Ro‘yxatdan o‘tish</button>
   </section>
-  <section id="lumi-install-card" style="margin:12px 0 16px;padding:13px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,#a12eea55,#2678ff55)">
+  <section id="lumi-firebase-settings-v1" style="margin:12px 0 16px;padding:14px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,rgba(126,65,220,.25),rgba(34,113,225,.22));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)">
+ <h3 style="font-size:15px;margin:0 0 6px">🔐 Firebase va Google hisobi</h3>
+ <p style="font-size:12px;line-height:1.45;margin:0 0 9px">Firebase Console → Project settings → Your apps → Web app bo‘limidan Firebase config JSON'ini joylang. Google sign-in uchun Authentication → Sign-in method → Google'ni yoqing va GitHub Pages domenini Authorized domains ro‘yxatiga qo‘shing.</p>
+ <textarea id="lumi-firebase-config" rows="5" spellcheck="false" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' style="box-sizing:border-box;width:100%;padding:11px;border:1px solid #ffffff45;border-radius:12px;background:#080a2b99;color:#fff;font:11px monospace;resize:vertical"></textarea>
+ <button id="lumi-firebase-save" class="lf-btn" type="button" style="width:100%;min-height:43px;margin-top:8px">Firebase sozlamasini saqlash</button>
+ <div id="lumi-firebase-status" aria-live="polite" style="font-size:11px;line-height:1.4;margin-top:8px;color:#eee5ff">Firebase config kiritilmagan. Google orqali kirish hali faollashtirilmagan.</div>
+</section>
+<section id="lumi-install-card" style="margin:12px 0 16px;padding:13px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,#a12eea55,#2678ff55)">
    <h3 style="font-size:15px;margin-bottom:5px">📲 Ilovani telefonga o‘rnatish</h3>
    <p style="margin-bottom:9px">LUMI bosh ekranda alohida ilova kabi ochiladi. O‘rnatish uchun quyidagi tugmani bosing.</p>
    <button id="lumi-install" class="lf-btn" style="width:100%;min-height:46px;font-size:13px">⬇ LUMI’ni o‘rnatish</button>
@@ -386,6 +393,7 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
  <div id="lumi-account-panel" role="dialog" aria-modal="true" aria-labelledby="lumi-account-title">
   <h2 id="lumi-account-title">LUMI hisobi</h2>
   <p class="sub">Xush kelibsiz ✦</p>
+  <button type="button" id="lumi-google-signin-v1" class="lf-btn" style="width:100%;min-height:44px;margin:0 0 12px;background:linear-gradient(110deg,#fff,#e8e8ff);color:#272044;border:1px solid #ffffffaa;font-weight:700">G — Google bilan davom etish</button>
   <div id="lumi-account-tabs">
    <button type="button" class="active" data-mode="login">Kirish</button>
    <button type="button" data-mode="register">Ro‘yxatdan o‘tish</button>
@@ -412,31 +420,77 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 </div>
 <script id="lumi-account-script-v1">
 (function(){
- var modal=document.getElementById('lumi-account-modal');
- var opener=document.getElementById('lumi-account-open');
+ 'use strict';
+ var $=function(id){return document.getElementById(id)};
+ var modal=$('lumi-account-modal'),opener=$('lumi-account-open');
  if(!modal||!opener)return;
- var mode='login',form=document.getElementById('lumi-account-form'),submit=document.getElementById('lumi-account-submit');
- var tabs=modal.querySelectorAll('[data-mode]');
+ var mode='login',form=$('lumi-account-form'),submit=$('lumi-account-submit'),tabs=modal.querySelectorAll('[data-mode]');
+ var configKey='lumi_firebase_web_config_v1',app=null,auth=null,loading=null;
+ function status(t){$('lumi-account-status').textContent=t}
+ function firebaseStatus(t){$('lumi-firebase-status').textContent=t}
+ function getConfig(){try{return JSON.parse(localStorage.getItem(configKey)||'null')}catch(e){return null}}
+ function loadScript(src){return new Promise(function(resolve,reject){var existing=[].slice.call(document.scripts).find(function(x){return x.src===src});if(existing){if(window.firebase)return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}var x=document.createElement('script');x.src=src;x.onload=resolve;x.onerror=reject;document.head.appendChild(x)})}
+ function ensureFirebase(){
+  if(auth)return Promise.resolve(auth);
+  if(loading)return loading;
+  loading=Promise.all([
+   loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js'),
+   loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js')
+  ]).then(function(){
+   var cfg=getConfig();
+   if(!cfg||!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)throw new Error('Avval Sozlamalar ichida Firebase Web config JSON’ini saqlang.');
+   app=window.firebase.apps.length?window.firebase.app():window.firebase.initializeApp(cfg);
+   auth=window.firebase.auth();
+   auth.onAuthStateChanged(function(user){
+    if(user){status('Kirdingiz: '+(user.displayName||user.email||user.phoneNumber||'LUMI foydalanuvchisi'));$('lumi-account-title').textContent='Xush kelibsiz, '+(user.displayName||'LUMI foydalanuvchisi');$('lumi-account-note').textContent='Hisob Firebase Authentication orqali ulandi.'}
+   });
+   firebaseStatus('Firebase ulandi. Google orqali kirish mumkin.');
+   return auth;
+  }).catch(function(e){loading=null;throw e});
+  return loading;
+ }
+ function open(){modal.classList.add('active');modal.setAttribute('aria-hidden','false');setMode('login')}
+ function close(){modal.classList.remove('active');modal.setAttribute('aria-hidden','true')}
  function setMode(next){
   mode=next;
   tabs.forEach(function(b){b.classList.toggle('active',b.dataset.mode===mode)});
-  document.getElementById('lumi-register-fields').hidden=mode!=='register';
-  document.getElementById('lumi-account-email').placeholder=mode==='register'?'Email manzilingiz':'Email yoki +998...';
-  document.getElementById('lumi-account-email').type=mode==='register'?'email':'text';
-  document.getElementById('lumi-account-password').autocomplete=mode==='register'?'new-password':'current-password';
+  $('lumi-register-fields').hidden=mode!=='register';
+  $('lumi-account-email').placeholder=mode==='register'?'Email manzilingiz':'Email manzilingiz';
+  $('lumi-account-email').type='email';
+  $('lumi-account-password').autocomplete=mode==='register'?'new-password':'current-password';
   submit.textContent=mode==='register'?'Hisob yaratish':'Kirish';
-  document.getElementById('lumi-account-status').textContent='';
+  status('');
  }
- function close(){modal.classList.remove('active');modal.setAttribute('aria-hidden','true')}
- opener.addEventListener('click',function(){modal.classList.add('active');modal.setAttribute('aria-hidden','false');setMode('login')});
+ opener.addEventListener('click',open);
  tabs.forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
- document.getElementById('lumi-account-close').addEventListener('click',close);
+ $('lumi-account-close').addEventListener('click',close);
  modal.addEventListener('click',function(e){if(e.target===modal)close()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+ $('lumi-google-signin-v1').addEventListener('click',function(){
+  status('Google hisobiga ulanmoqda…');
+  ensureFirebase().then(function(a){var provider=new window.firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});return a.signInWithPopup(provider)}).then(function(result){status('Google orqali muvaffaqiyatli kirdingiz.');$('lumi-account-note').textContent='Google hisobingiz Firebase orqali ulandi.'}).catch(function(e){status((e.code||'Firebase xatosi')+': '+(e.message||'Google orqali kirib bo‘lmadi'))});
+ });
  form.addEventListener('submit',function(e){
   e.preventDefault();
-  document.getElementById('lumi-account-status').textContent='Hisob tizimi hali serverga ulanmagan. Email/SMS tasdiqlashni yoqish uchun autentifikatsiya serveri kerak.';
+  var email=$('lumi-account-email').value.trim(),password=$('lumi-account-password').value;
+  if(!email||!password){status('Email va parolni kiriting.');return}
+  status('Tekshirilmoqda…');
+  ensureFirebase().then(function(a){
+   return mode==='register'?a.createUserWithEmailAndPassword(email,password):a.signInWithEmailAndPassword(email,password);
+  }).then(function(){status(mode==='register'?'Hisob yaratildi.':'Muvaffaqiyatli kirdingiz.')})
+  .catch(function(e){var messages={'auth/email-already-in-use':'Bu email bilan hisob mavjud.','auth/invalid-email':'Email manzili noto‘g‘ri.','auth/weak-password':'Parol kamida 6 belgidan iborat bo‘lsin.','auth/user-not-found':'Bunday hisob topilmadi.','auth/wrong-password':'Parol noto‘g‘ri.','auth/invalid-credential':'Email yoki parol noto‘g‘ri.','auth/unauthorized-domain':'GitHub Pages domenini Firebase Authorized domains’ga qo‘shing.','auth/popup-blocked':'Brauzer Google oynasini blokladi. Popup ruxsatini bering.'};status(messages[e.code]||((e.code||'Xatolik')+': '+e.message))});
  });
+ var cfg=getConfig();if(cfg)$('lumi-firebase-config').value=JSON.stringify(cfg,null,2);
+ $('lumi-firebase-save').addEventListener('click',function(){
+  try{
+   var cfg=JSON.parse($('lumi-firebase-config').value);
+   if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)throw new Error('apiKey, authDomain, projectId va appId maydonlari kerak.');
+   localStorage.setItem(configKey,JSON.stringify(cfg));
+   app=null;auth=null;loading=null;
+   firebaseStatus('Firebase config saqlandi. Endi Google bilan kirishni sinab ko‘ring.');
+  }catch(e){firebaseStatus('Config xatosi: '+e.message)}
+ });
+ if(cfg)firebaseStatus('Firebase config saqlangan. Google provider Firebase Console’da yoqilgan bo‘lishi kerak.');
 })();
 </script>
 
