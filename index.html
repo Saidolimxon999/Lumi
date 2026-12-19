@@ -311,11 +311,35 @@ function apiCall(prompt){
  cfg.provider=backup.provider;cfg.model=backup.model;cfg.key=backup.key;
  return apiCallOnce(prompt).then(function(answer){voiceProvider=backup.provider;return answer}).finally(function(){cfg.provider=primary.provider;cfg.model=primary.model;cfg.key=primary.key});
 }
-var busy=false;
+var busy=false,lastFailedText='';
+function showChatFailure(message){
+ var old=$('lumi-chat-error-v2');if(old)old.remove();
+ var box=document.createElement('div');box.id='lumi-chat-error-v2';box.className='lf-msg ai';
+ box.style.cssText='max-width:94%;align-self:center;width:94%;box-sizing:border-box;background:linear-gradient(135deg,rgba(88,31,112,.9),rgba(25,45,112,.9));border:1px solid rgba(255,190,220,.55);padding:13px;color:#fff';
+ var title=document.createElement('strong');title.textContent='LUMI javob bera olmadi';
+ var detail=document.createElement('div');detail.style.cssText='font-size:12px;line-height:1.45;margin-top:6px;overflow-wrap:anywhere';detail.textContent=message;
+ var actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+ var retry=document.createElement('button');retry.type='button';retry.textContent='↻ Qayta yuborish';retry.style.cssText='padding:8px 11px;border:1px solid #ffffff66;border-radius:11px;background:#7651e8;color:white;font-weight:650';retry.addEventListener('click',function(){box.remove();send(lastFailedText,false)});
+ var settings=document.createElement('button');settings.type='button';settings.textContent='⚙ AI sozlamalari';settings.style.cssText='padding:8px 11px;border:1px solid #ffffff66;border-radius:11px;background:#245ebc;color:white;font-weight:650';settings.addEventListener('click',openSettings);
+ actions.appendChild(retry);actions.appendChild(settings);box.appendChild(title);box.appendChild(detail);box.appendChild(actions);thread.appendChild(box);thread.scrollTop=thread.scrollHeight;
+}
 function send(text,voiceMode){
-text=(text||input.value||'').trim();if(!text||busy)return;
-input.value='';if(voiceMode){history.push({role:'user',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}else addMsg('user',text);mood(text);busy=true;$('lumi-send').textContent='…';$('lumi-voice-state').textContent='LUMI javob tayyorlamoqda…';
-apiCall(text).then(function(answer){answer=String(answer||'').trim();mood(answer);if(voiceMode){history.push({role:'assistant',content:answer});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}speak(answer);$('lumi-voice-state').textContent='LUMI gapiryapti…';if('speechSynthesis'in window){var wait=setInterval(function(){if(!speechSynthesis.speaking){clearInterval(wait);$('lumi-voice-state').textContent=''}},300)}}else addMsg('ai',answer)}).catch(function(e){toast(e.message||'AI bilan ulanishda xatolik');$('lumi-voice-state').textContent=''}).finally(function(){busy=false;$('lumi-send').textContent='➤';});
+ text=(text||input.value||'').trim();if(!text||busy)return;
+ lastFailedText=text;input.value='';
+ if(voiceMode){history.push({role:'user',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}else addMsg('user',text);
+ mood(text);busy=true;$('lumi-send').textContent='…';$('lumi-voice-state').textContent='LUMI javob tayyorlamoqda…';
+ var oldError=$('lumi-chat-error-v2');if(oldError)oldError.remove();
+ apiCall(text).then(function(answer){
+  answer=String(answer||'').trim();if(!answer)throw new Error('AI bo‘sh javob qaytardi. Model va API sozlamalarini tekshiring.');
+  mood(answer);
+  if(voiceMode){history.push({role:'assistant',content:answer});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}speak(answer);$('lumi-voice-state').textContent='LUMI gapiryapti…';if('speechSynthesis'in window){var wait=setInterval(function(){if(!speechSynthesis.speaking){clearInterval(wait);$('lumi-voice-state').textContent=''}},300)}}
+  else addMsg('ai',answer);
+ }).catch(function(e){
+  var msg=e&&e.message?e.message:'Noma’lum ulanish xatosi.';
+  $('lumi-voice-state').textContent='';
+  showChatFailure(msg);
+  if(/API key|API kalit|Avval AI/i.test(msg))openSettings();
+ }).finally(function(){busy=false;$('lumi-send').textContent='➤';});
 }
 $('lumi-send').addEventListener('click',function(){send(input.value,false)});
 input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send(input.value,false)}});
@@ -563,6 +587,14 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 #lumi-panel{background:linear-gradient(145deg,rgba(38,24,104,.96),rgba(8,39,102,.95))!important}
 #lumi-panel input,#lumi-panel select{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.42)!important}
 #lumi-install-settings-quick{backdrop-filter:blur(14px) saturate(150%)!important;-webkit-backdrop-filter:blur(14px) saturate(150%)!important}
+</style>
+<style id="lumi-chat-repair-v2">
+#lumi-chat-layer{inset:13% 4% 16%!important;z-index:55!important;min-height:0!important}
+#lumi-thread{flex:1 1 0!important;min-height:120px!important;overscroll-behavior:contain!important}
+#lumi-chat-error-v2{flex:0 0 auto!important;max-height:34%;overflow:auto}
+#lumi-compose{flex:0 0 auto!important;position:relative!important;z-index:2!important}
+#lumi-input{min-height:38px!important}
+#lumi-send,#lumi-mic{flex:0 0 38px!important}
 </style>
 </body>
 </html>
