@@ -131,15 +131,16 @@ TABS.forEach(function(t,i){var el=document.createElement('div');el.className='ni
 scene.appendChild(bar);
 var hb=document.createElement('div');hb.className='hbar';scene.appendChild(hb);
 go('home');
-// LUMI Settings: install card is fixed to the viewport and shown only on Settings.
+// LUMI Settings: install action is an in-flow card inside the Settings screen.
+var settingsView=views.set;
 var quick=document.createElement('section');
 quick.id='lumi-install-settings-quick';
-quick.innerHTML='<div style="font-size:22px;margin-bottom:5px">📲</div><strong style="display:block;font-size:16px">LUMI ilovasini o‘rnatish</strong><span style="display:block;font-size:13px;line-height:1.45;margin-top:5px">Ilovani telefon bosh ekraniga qo‘shing.</span><button type="button" id="lumi-install-settings-button">⬇ Ilovani o‘rnatish</button><div id="lumi-install-settings-status" aria-live="polite"></div>';
-quick.style.cssText='position:fixed;display:none;visibility:visible;opacity:1;z-index:2147483000;left:5vw;top:calc(env(safe-area-inset-top) + 82px);width:90vw;box-sizing:border-box;padding:17px;border:1px solid rgba(255,255,255,.68);border-radius:22px;background:linear-gradient(130deg,rgba(50,27,105,.94),rgba(10,56,125,.92));box-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.28);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);color:#fff;font:14px system-ui;pointer-events:auto';
+quick.innerHTML='<div style="font-size:19px;margin-bottom:3px">📲</div><strong style="display:block;font-size:14px">LUMI ilovasini o‘rnatish</strong><span style="display:block;font-size:11px;line-height:1.35;margin-top:3px">Telefon bosh ekraniga qo‘shing.</span><button type="button" id="lumi-install-settings-button">⬇ Ilovani o‘rnatish</button><div id="lumi-install-settings-status" aria-live="polite"></div>';
+quick.style.cssText='position:absolute;display:none;left:7%;right:7%;top:75%;box-sizing:border-box;padding:9px 12px;border:1px solid rgba(255,255,255,.62);border-radius:17px;background:linear-gradient(130deg,rgba(50,27,105,.88),rgba(10,56,125,.88));box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.2);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);color:#fff;font:13px system-ui;z-index:45;pointer-events:auto';
 var quickStyle=document.createElement('style');
-quickStyle.textContent='#lumi-install-settings-quick{max-width:560px;margin-left:auto;margin-right:auto}#lumi-install-settings-button{display:block;width:100%;min-height:48px;margin-top:13px;border:1px solid #ffffff99;border-radius:15px;background:linear-gradient(100deg,#a94cff,#367cff);color:#fff;font-size:14px;font-weight:750;pointer-events:auto;cursor:pointer}#lumi-install-settings-status{min-height:18px;font-size:12px;line-height:1.4;margin-top:8px;color:#fff0c9}#lumi-install-settings-button:active{transform:scale(.98)}';
+quickStyle.textContent='#lumi-install-settings-quick{max-width:430px;margin-left:auto;margin-right:auto}#lumi-install-settings-button{display:block;width:100%;min-height:38px;margin-top:7px;border:1px solid #ffffff99;border-radius:12px;background:linear-gradient(100deg,#a94cff,#367cff);color:#fff;font-size:12px;font-weight:750;cursor:pointer}#lumi-install-settings-status{min-height:0;font-size:10px;line-height:1.3;margin-top:4px;color:#fff0c9}#lumi-install-settings-button:active{transform:scale(.98)}';
 document.head.appendChild(quickStyle);
-document.body.appendChild(quick);
+settingsView.appendChild(quick);
 quick.querySelector('#lumi-install-settings-button').addEventListener('click',function(){installFromSettings()});
 // home mascot: blinking eyes + talking mouth
 var home=views.home,R=[40,255,670,520],ch=mk(home,'home',R,[R[0]/7.58,R[1]/13.46,R[2]/7.58,R[3]/13.46],'char');
@@ -270,6 +271,12 @@ var wasChat=false;function showLayers(){var v=currentView(),chatOn=!!(v&&v.datas
 var mo=new MutationObserver(showLayers);mo.observe(scene,{subtree:true,attributes:true,attributeFilter:['class']});showLayers();
 function addMsg(role,text,save){var empty=$('lumi-chat-empty-v1');if(empty)empty.remove();var d=document.createElement('div');d.className='lf-msg '+role;d.textContent=text;thread.appendChild(d);thread.scrollTop=thread.scrollHeight;if(save!==false){history.push({role:role==='user'?'user':'assistant',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}}
 history.forEach(function(m){addMsg(m.role==='user'?'user':'ai',m.content,false)});
+if(history.length&&history[history.length-1].role==='user'){
+ var missed=document.createElement('div');missed.id='lumi-chat-retry-hint-v1';missed.style.cssText='margin:12px auto;padding:14px;max-width:92%;text-align:center;border:1px solid rgba(255,255,255,.25);border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:12px/1.5 system-ui';
+ missed.innerHTML='<strong>LUMI javobi olinmagan.</strong><div style="margin-top:4px;color:#e4e1ff">AI API kalitini Sozlamalarda tekshiring, so‘ng xabarni qayta yuboring.</div><button id="lumi-chat-retry-settings-v1" type="button" style="margin-top:9px;padding:8px 12px;border:1px solid #ffffff55;border-radius:12px;background:linear-gradient(110deg,#8e4dff,#347dff);color:#fff">AI sozlamalarini ochish</button>';
+ thread.appendChild(missed);
+ document.getElementById('lumi-chat-retry-settings-v1').addEventListener('click',function(){openSettings()});
+}
 if(!history.length){
  var empty=document.createElement('div');empty.id='lumi-chat-empty-v1';empty.style.cssText='margin:auto;width:min(100%,310px);padding:20px 16px;text-align:center;color:#fff';
  empty.innerHTML='<div style="font-size:34px;margin-bottom:9px">✦</div><div style="font-size:17px;font-weight:750;margin-bottom:7px">Salom! Men LUMI</div><div style="font-size:12px;line-height:1.55;color:#e4e1ff">Suhbatni shu yerdan boshlaymiz. Savolingizni yozing yoki mikrofon tugmasini bosing.</div><button id="lumi-chat-connect-v1" type="button" style="margin-top:15px;padding:10px 15px;border:1px solid #ffffff55;border-radius:13px;color:#fff;background:linear-gradient(110deg,#8e4dff,#347dff);font-weight:650">AI xizmatini ulash</button><div style="font-size:10px;color:#c8c2ef;margin-top:9px">AI javoblari uchun Sozlamalarda API kalit kerak bo‘ladi.</div>';
