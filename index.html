@@ -92,7 +92,7 @@ function fx(x,y,big){var b=stage.getBoundingClientRect(),s=big?b.width*.5:b.widt
 function hot(par,img,r,b,tgt,big,cls){var el=mk(par,img,r,b,'btn '+(cls||''));el.tabIndex=0;el.setAttribute('role','button');
  var w=r[2];el.style.setProperty('--a',w>200?.025:w>90?.05:.1);
  function act(x,y){fx(x,y,big);if(par.dataset.screen==='stk'){par.classList.remove('stk-jiggle');void par.offsetWidth;par.classList.add('stk-jiggle');setTimeout(function(){par.classList.remove('stk-jiggle')},520)}if(tgt=='talk')talk(3200);else if(tgt)setTimeout(function(){go(tgt)},260)}
- el.addEventListener('pointerdown',function(e){el.classList.remove('jelly');el.classList.add('down');act(e.clientX,e.clientY)});
+ el.addEventListener('pointerdown',function(){el.classList.remove('jelly');el.classList.add('down')});el.addEventListener('click',function(e){act(e.clientX||el.getBoundingClientRect().left+el.offsetWidth/2,e.clientY||el.getBoundingClientRect().top+el.offsetHeight/2)});
  function up(){if(el.classList.contains('down')){el.classList.remove('down');void el.offsetWidth;el.classList.add('jelly')}}
  ['pointerup','pointerleave','pointercancel'].forEach(function(t){el.addEventListener(t,up)});
  el.addEventListener('animationend',function(){el.classList.remove('jelly')});
@@ -122,7 +122,7 @@ TABS.forEach(function(t,i){var el=document.createElement('div');el.className='ni
  el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',LAB[i]);
  el.innerHTML='<svg viewBox="0 0 24 24">'+ICO[i]+'</svg><span>'+LAB[i]+'</span>';
  function act(x,y){fx(x,y,false);setLens(i,1);setTimeout(function(){go(t)},200)}
- el.addEventListener('pointerdown',function(e){el.classList.remove('jelly');el.classList.add('down');act(e.clientX,e.clientY)});
+ el.addEventListener('pointerdown',function(){el.classList.remove('jelly');el.classList.add('down')});el.addEventListener('click',function(e){act(e.clientX||el.getBoundingClientRect().left+el.offsetWidth/2,e.clientY||el.getBoundingClientRect().top+el.offsetHeight/2)});
  function up(){if(el.classList.contains('down')){el.classList.remove('down');void el.offsetWidth;el.classList.add('jelly')}}
  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){el.addEventListener(ev,up)});
  el.addEventListener('animationend',function(){el.classList.remove('jelly')});
@@ -612,6 +612,21 @@ body{display:flex!important;align-items:center!important;justify-content:center!
 #lumi-thread{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
 #lumi-compose{flex:0 0 auto!important;position:relative!important;z-index:2!important}
 #lumi-nav{z-index:60!important}
+</style>
+<style id="lumi-tap-and-screen-fill-v22">
+/* Bleed the existing LUMI artwork into the unused phone bands. */
+html,body{background:#080a2c!important}
+body{position:relative!important;isolation:isolate!important;background:radial-gradient(ellipse at 50% 48%,#21116f 0%,#10104b 62%,#05091f 100%)!important}
+body::before{content:"";position:fixed;inset:-22px;z-index:-1;pointer-events:none;background-image:var(--grid);background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(22px) brightness(.52) saturate(1.35);transform:scale(1.05)}
+#stage.stage{z-index:1!important}
+#scene .view::after{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:4.8%;pointer-events:none;background:linear-gradient(180deg,#080a2c 0%,rgba(8,10,44,.98) 72%,rgba(8,10,44,0) 100%)}
+#scene .view .piece.btn{z-index:2!important;pointer-events:auto!important}
+#scene .view.on{pointer-events:auto!important}
+#scene .bar{z-index:20!important;pointer-events:auto!important}
+#scene .bar .ni{z-index:21!important;pointer-events:auto!important;touch-action:manipulation}
+#scene .bar .lens{pointer-events:none!important}
+#lumi-overlay-root{z-index:30!important;pointer-events:none!important}
+#lumi-overlay-root>*{pointer-events:auto}
 </style>
 </body>
 </html>
