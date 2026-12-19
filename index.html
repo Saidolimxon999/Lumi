@@ -68,7 +68,7 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 <div class="stage" id="stage"><div class="scene" id="scene"></div></div>
 <script>
 (function(){
-var IM={home:[758,1346],grid:[1010,1010]},K=1346/758,FILL={"chat": ["#16359c", "#151ea8"], "stk": ["#1b1564", "#001862"], "life": ["#0c0f4f", "#001358"], "set": ["#080737", "#001455"], "prof": ["#28107d", "#012296"]},SKIN={"le": ["#c998fd", "#d578fd"], "re": ["#4e99fc", "#7b6afc"], "m": ["#c2a4fc", "#9d8afc"]};
+var IM={home:[758,1346],grid:[1010,1010]},K=1346/758,FILL={"chat": ["#21116f", "#082b82"], "stk": ["#21116f", "#082b82"], "life": ["#21116f", "#082b82"], "set": ["#21116f", "#082b82"], "prof": ["#21116f", "#082b82"]},SKIN={"le": ["#c998fd", "#d578fd"], "re": ["#4e99fc", "#7b6afc"], "m": ["#c2a4fc", "#9d8afc"]};
 var scene=document.getElementById('scene'),stage=document.getElementById('stage');
 function mk(par,img,r,b,cls){var d=document.createElement('div'),I=IM[img];d.className='piece '+(cls||'');
  d.style.cssText='left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;height:'+b[3]+'%;background-image:var(--'+img+');background-size:'+I[0]/r[2]*100+'% '+I[1]/r[3]*100+'%;background-position:'+r[0]/(I[0]-r[2])*100+'% '+r[1]/(I[1]-r[3])*100+'%';
@@ -212,6 +212,11 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
   <input id="lumi-backup-key" type="password" placeholder="Ikkinchi API kalit" autocomplete="off" />
   <div class="lf-row"><button id="lumi-key-toggle" class="lf-btn secondary">Kalitni ko‘rsatish</button><button id="lumi-save" class="lf-btn">Saqlash</button></div>
   <div class="lf-row"><button id="lumi-test" class="lf-btn secondary">Ulanishni tekshirish</button><button id="lumi-close" class="lf-btn secondary">Yopish</button></div>
+  <section id="lumi-account-v1" style="margin:12px 0 16px;padding:14px;border:1px solid #ffffff55;border-radius:19px;background:linear-gradient(125deg,rgba(176,83,255,.24),rgba(35,139,255,.2));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)">
+   <h3 style="font-size:15px;margin:0 0 5px">👤 LUMI hisobi</h3>
+   <p style="margin:0 0 10px;font-size:12px;color:#eee5ff">Email va telefon raqami orqali kirish yoki yangi hisob yaratish.</p>
+   <button id="lumi-account-open" class="lf-btn" type="button" style="width:100%;min-height:44px">Kirish / Ro‘yxatdan o‘tish</button>
+  </section>
   <section id="lumi-install-card" style="margin:12px 0 16px;padding:13px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,#a12eea55,#2678ff55)">
    <h3 style="font-size:15px;margin-bottom:5px">📲 Ilovani telefonga o‘rnatish</h3>
    <p style="margin-bottom:9px">LUMI bosh ekranda alohida ilova kabi ochiladi. O‘rnatish uchun quyidagi tugmani bosing.</p>
@@ -349,5 +354,91 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 #lumi-toast{background:rgba(25,16,74,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 @media(prefers-reduced-motion:reduce){.view,.view:not(.on){transition:none;filter:none}}
 </style>
+
+<style id="lumi-glass-auth-v1">
+/* Unified page palette, clearer glass surfaces and smooth page-entry motion */
+.view:not([data-screen="home"]){background:linear-gradient(135deg,rgba(25,13,83,.24),rgba(5,36,112,.22))!important}
+.view:not([data-screen="home"]) .piece{filter:brightness(1.07) contrast(1.045) saturate(1.06)}
+.view{transition:opacity .38s ease,transform .42s cubic-bezier(.2,.75,.2,1),filter .38s ease}
+.view.on{animation:lumi-page-enter .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lumi-page-enter{0%{opacity:.25;transform:translateY(9px) scale(.985);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
+#lumi-account-modal{position:absolute;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:5%;background:rgba(4,2,25,.58);backdrop-filter:blur(15px) saturate(150%);-webkit-backdrop-filter:blur(15px) saturate(150%)}
+#lumi-account-modal.active{display:flex;animation:lumi-auth-fade .24s ease both}
+@keyframes lumi-auth-fade{from{opacity:0}to{opacity:1}}
+#lumi-account-panel{width:100%;max-height:88%;overflow:auto;padding:20px 17px;border:1px solid rgba(255,255,255,.38);border-radius:25px;background:linear-gradient(145deg,rgba(55,27,117,.84),rgba(7,44,112,.82));backdrop-filter:blur(30px) saturate(165%);-webkit-backdrop-filter:blur(30px) saturate(165%);box-shadow:0 18px 65px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.2);color:#fff}
+#lumi-account-panel h2{font-size:21px;margin:0 0 5px;text-align:center}
+#lumi-account-panel .sub{font-size:12px;text-align:center;color:#e5dcff;margin:0 0 16px}
+#lumi-account-panel label{display:block;font-size:12px;color:#eee5ff;margin:11px 0 5px}
+#lumi-account-panel input{width:100%;height:44px;padding:0 13px;border-radius:13px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:white;font-size:14px;outline:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#lumi-account-panel input::placeholder{color:rgba(255,255,255,.62)}
+#lumi-account-panel input:focus{border-color:#d9b7ff;box-shadow:0 0 0 3px rgba(193,139,255,.18)}
+#lumi-account-tabs{display:flex;gap:7px;padding:5px;border:1px solid #ffffff30;border-radius:15px;background:#ffffff10}
+#lumi-account-tabs button{flex:1;min-height:39px;border:0;border-radius:11px;color:#eee5ff;background:transparent;font-weight:700}
+#lumi-account-tabs button.active{background:linear-gradient(110deg,#a64dff,#397dff);color:white;box-shadow:0 4px 18px #743cff55}
+#lumi-account-actions{display:flex;gap:8px;margin-top:17px}
+#lumi-account-actions button{flex:1;min-height:44px;border:1px solid #ffffff42;border-radius:13px;color:white;background:#ffffff17;font-weight:700}
+#lumi-account-actions #lumi-account-submit{background:linear-gradient(110deg,#a64dff,#397dff);border:0}
+#lumi-account-note{margin:12px 0 0;font-size:11px;line-height:1.45;color:#e4dcff;text-align:center}
+#lumi-account-status{font-size:12px;line-height:1.4;color:#ffe6a8;text-align:center;min-height:18px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.view.on,#lumi-account-modal.active{animation:none!important}}
+</style>
+<div id="lumi-account-modal" aria-hidden="true">
+ <div id="lumi-account-panel" role="dialog" aria-modal="true" aria-labelledby="lumi-account-title">
+  <h2 id="lumi-account-title">LUMI hisobi</h2>
+  <p class="sub">Xush kelibsiz ✦</p>
+  <div id="lumi-account-tabs">
+   <button type="button" class="active" data-mode="login">Kirish</button>
+   <button type="button" data-mode="register">Ro‘yxatdan o‘tish</button>
+  </div>
+  <form id="lumi-account-form" autocomplete="on">
+   <div id="lumi-register-fields" hidden>
+    <label for="lumi-account-name">Ism</label>
+    <input id="lumi-account-name" name="name" autocomplete="name" placeholder="Ismingiz" maxlength="60">
+    <label for="lumi-account-phone">Telefon raqami</label>
+    <input id="lumi-account-phone" name="phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67">
+   </div>
+   <label for="lumi-account-email">Email yoki telefon raqami</label>
+   <input id="lumi-account-email" name="identity" autocomplete="username" placeholder="Email yoki +998..." required>
+   <label for="lumi-account-password">Parol</label>
+   <input id="lumi-account-password" name="password" type="password" autocomplete="current-password" placeholder="Parol" minlength="8" required>
+   <div id="lumi-account-actions">
+    <button type="button" id="lumi-account-close">Yopish</button>
+    <button type="submit" id="lumi-account-submit">Kirish</button>
+   </div>
+  </form>
+  <div id="lumi-account-status" aria-live="polite"></div>
+  <p id="lumi-account-note">Hisob ochish va SMS/email tasdiqlash hozircha serverga ulanmagan. Bu oynaga haqiqiy parolingizni kiritmang.</p>
+ </div>
+</div>
+<script id="lumi-account-script-v1">
+(function(){
+ var modal=document.getElementById('lumi-account-modal');
+ var opener=document.getElementById('lumi-account-open');
+ if(!modal||!opener)return;
+ var mode='login',form=document.getElementById('lumi-account-form'),submit=document.getElementById('lumi-account-submit');
+ var tabs=modal.querySelectorAll('[data-mode]');
+ function setMode(next){
+  mode=next;
+  tabs.forEach(function(b){b.classList.toggle('active',b.dataset.mode===mode)});
+  document.getElementById('lumi-register-fields').hidden=mode!=='register';
+  document.getElementById('lumi-account-email').placeholder=mode==='register'?'Email manzilingiz':'Email yoki +998...';
+  document.getElementById('lumi-account-email').type=mode==='register'?'email':'text';
+  document.getElementById('lumi-account-password').autocomplete=mode==='register'?'new-password':'current-password';
+  submit.textContent=mode==='register'?'Hisob yaratish':'Kirish';
+  document.getElementById('lumi-account-status').textContent='';
+ }
+ function close(){modal.classList.remove('active');modal.setAttribute('aria-hidden','true')}
+ opener.addEventListener('click',function(){modal.classList.add('active');modal.setAttribute('aria-hidden','false');setMode('login')});
+ tabs.forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
+ document.getElementById('lumi-account-close').addEventListener('click',close);
+ modal.addEventListener('click',function(e){if(e.target===modal)close()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('lumi-account-status').textContent='Hisob tizimi hali serverga ulanmagan. Email/SMS tasdiqlashni yoqish uchun autentifikatsiya serveri kerak.';
+ });
+})();
+</script>
+
 </body>
 </html>
