@@ -213,7 +213,7 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
   <button id="lumi-send" class="lf-action" aria-label="Yuborish">➤</button>
  </div>
 </div>
-<button id="lumi-settings-trigger">✧ AI API ulash va sozlash</button>
+<button id="lumi-settings-trigger" type="button">✧ AI API ulash va sozlash</button>
 <div id="lumi-modal" role="dialog" aria-modal="true" aria-label="AI sozlamalari">
  <div id="lumi-panel">
   <h3>✧ LUMI AI sozlamalari</h3>
@@ -238,7 +238,7 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
   <label for="lumi-backup-key">Zahiraviy API key (ixtiyoriy)</label>
   <input id="lumi-backup-key" type="password" placeholder="Ikkinchi API kalit" autocomplete="off" />
   <div class="lf-row"><button id="lumi-key-toggle" class="lf-btn secondary">Kalitni ko‘rsatish</button><button id="lumi-save" class="lf-btn">Saqlash</button></div>
-  <div class="lf-row"><button id="lumi-test" class="lf-btn secondary">Ulanishni tekshirish</button><button id="lumi-close" class="lf-btn secondary">Yopish</button></div>
+  <div class="lf-row"><button id="lumi-test" type="button" class="lf-btn secondary">Ulanishni tekshirish</button><button id="lumi-close" type="button" class="lf-btn secondary">Yopish</button></div><div id="lumi-api-status" role="status" aria-live="polite" style="min-height:20px;margin-top:9px;padding:8px 10px;border:1px solid #ffffff30;border-radius:11px;background:#090b3699;color:#dff7ff;font:12px/1.45 system-ui">API kalitini kiriting va saqlang.</div>
   <section id="lumi-account-v1" style="margin:12px 0 16px;padding:14px;border:1px solid #ffffff55;border-radius:19px;background:linear-gradient(125deg,rgba(176,83,255,.24),rgba(35,139,255,.2));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)">
    <h3 style="font-size:15px;margin:0 0 5px">👤 LUMI hisobi</h3>
    <p style="margin:0 0 10px;font-size:12px;color:#eee5ff">Email va telefon raqami orqali kirish yoki yangi hisob yaratish.</p>
@@ -345,8 +345,8 @@ $('lumi-close').addEventListener('click',function(){modal.classList.remove('acti
 modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('active')});
 $('lumi-provider').addEventListener('change',function(){if(this.value==='gemini'){$('lumi-model').value='gemini-2.5-flash'}else $('lumi-model').value='gpt-4o-mini'});
 $('lumi-key-toggle').addEventListener('click',function(){var k=$('lumi-key');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Kalitni ko‘rsatish':'Kalitni yashirish'});
-$('lumi-save').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim(),backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Kamida bitta API key kiriting.';return}try{localStorage.setItem(configKey,JSON.stringify(cfg));voiceProvider=cfg.provider;voiceApiKey=cfg.key;status.textContent='Asosiy va zahiraviy API sozlamalari saqlandi.';toast('AI API sozlamalari saqlandi')}catch(e){status.textContent='Saqlash imkoni bo‘lmadi.'}});
-$('lumi-test').addEventListener('click',function(){var savedHistory=history;var savedCfg=cfg;cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim()||'gpt-4o-mini',key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim()||'gemini-2.5-flash',backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Avval kamida bitta API key kiriting.';return}status.textContent='Ulanish tekshirilmoqda…';history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){status.textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){status.textContent='Ulanish xatosi: '+e.message}).finally(function(){history=savedHistory;cfg=savedCfg})});
+$('lumi-save').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim()||'gpt-4o-mini',key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim()||'gemini-2.5-flash',backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){$('lumi-api-status').textContent='Kamida bitta API key kiriting.';return}try{localStorage.setItem(configKey,JSON.stringify(cfg));voiceProvider=cfg.key?cfg.provider:cfg.backupProvider;voiceApiKey=cfg.key||cfg.backupKey;$('lumi-api-status').textContent='Asosiy va zahiraviy API sozlamalari saqlandi.';toast('AI API sozlamalari saqlandi')}catch(e){$('lumi-api-status').textContent='Saqlash imkoni bo‘lmadi.'}});
+$('lumi-test').addEventListener('click',function(){var savedHistory=history;var savedCfg=cfg;cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim()||'gpt-4o-mini',key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim()||'gemini-2.5-flash',backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){$('lumi-api-status').textContent='Avval kamida bitta API key kiriting.';return}$('lumi-api-status').textContent='Ulanish tekshirilmoqda…';history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){$('lumi-api-status').textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){$('lumi-api-status').textContent='Ulanish xatosi: '+e.message}).finally(function(){history=savedHistory;cfg=savedCfg})});
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
 var liveRec=null,liveActive=false,liveRestart=null;
 function liveStatus(t){var el=$('lumi-live-indicator');if(el){el.textContent=t;el.style.display=t?'block':'none'}}
@@ -627,6 +627,16 @@ body::before{content:"";position:fixed;inset:-22px;z-index:-1;pointer-events:non
 #scene .bar .lens{pointer-events:none!important}
 #lumi-overlay-root{z-index:30!important;pointer-events:none!important}
 #lumi-overlay-root>*{pointer-events:auto}
+</style>
+<style id="lumi-api-button-repair-v23">
+#lumi-settings-trigger{top:75%!important;left:7%!important;right:7%!important;width:86%!important;height:5.5%!important;min-height:42px!important;z-index:75!important;display:none;position:absolute!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+#lumi-settings-trigger.active{display:flex!important}
+#lumi-overlay-root{pointer-events:none!important;z-index:70!important}
+#lumi-overlay-root #lumi-settings-trigger,#lumi-overlay-root #lumi-modal,#lumi-overlay-root #lumi-chat-layer{pointer-events:auto!important}
+#lumi-modal{z-index:90!important;pointer-events:none!important}
+#lumi-modal.active{pointer-events:auto!important}
+#lumi-panel{position:relative;z-index:91!important}
+#lumi-api-status{display:block!important}
 </style>
 </body>
 </html>
