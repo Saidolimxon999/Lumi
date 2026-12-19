@@ -91,14 +91,14 @@ function fx(x,y,big){var b=stage.getBoundingClientRect(),s=big?b.width*.5:b.widt
  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}
 function hot(par,img,r,b,tgt,big,cls){var el=mk(par,img,r,b,'btn '+(cls||''));el.tabIndex=0;el.setAttribute('role','button');
  var w=r[2];el.style.setProperty('--a',w>200?.025:w>90?.05:.1);
- function act(x,y){fx(x,y,big);look();if(tgt=='talk')talk(3200);else if(tgt)setTimeout(function(){go(tgt)},260)}
+ function act(x,y){fx(x,y,big);if(par.dataset.screen==='stk'){par.classList.remove('stk-jiggle');void par.offsetWidth;par.classList.add('stk-jiggle');setTimeout(function(){par.classList.remove('stk-jiggle')},520)}if(tgt=='talk')talk(3200);else if(tgt)setTimeout(function(){go(tgt)},260)}
  el.addEventListener('pointerdown',function(e){el.classList.remove('jelly');el.classList.add('down');act(e.clientX,e.clientY)});
  function up(){if(el.classList.contains('down')){el.classList.remove('down');void el.offsetWidth;el.classList.add('jelly')}}
  ['pointerup','pointerleave','pointercancel'].forEach(function(t){el.addEventListener(t,up)});
  el.addEventListener('animationend',function(){el.classList.remove('jelly')});
  el.addEventListener('keydown',function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();var q=el.getBoundingClientRect();act(q.left+q.width/2,q.top+q.height/2);up();el.classList.add('down');up()}})}
 // build views
-Object.keys(V).forEach(function(n){var v=V[n],d=document.createElement('div');d.className='view';scene.appendChild(d);views[n]=d;
+Object.keys(V).forEach(function(n){var v=V[n],d=document.createElement('div');d.className='view';d.dataset.screen=n;scene.appendChild(d);views[n]=d;
  if(n=='home'){mk(d,'home',[0,0,758,1346],[0,0,100,100]);var hf=document.createElement('div');hf.className='hfoot';d.appendChild(hf);
   v.hs.forEach(function(h){hot(d,'home',[h[0],h[1],h[2],h[3]],[h[0]/7.58,h[1]/13.46,h[2]/7.58,h[3]/13.46],h[4],h[5]==1&&h[2]>200,h[2]<=135&&h[2]>=90&&h[0]<200||h[2]==220?'round':'')});return}
  var x0=v.r[0],y0=v.r[1],x1=v.r[2],y1=v.r[3],s=v.s,cw=x1-x0,u=100/cw,k=100/(cw*K);
@@ -304,5 +304,15 @@ var mic=buttons.find(function(el){var r=el.getBoundingClientRect(),s=stage.getBo
 if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LUMI&&window.LUMI.toggleLiveMic)window.LUMI.toggleLiveMic()});
 })();
 </script>
+
+<style id="lumi-safe-fixes">
+/* Lumi: unified sticker motion and a one-time entrance */
+#stage{transform-origin:50% 50%;animation:lumi-entry .72s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lumi-entry{0%{opacity:0;transform:translateY(12px) scale(.975);filter:blur(7px)}65%{opacity:1;filter:blur(0);transform:translateY(-2px) scale(1.008)}100%{opacity:1;transform:none;filter:none}}
+.view.stk-jiggle{transform-origin:50% 50%;animation:lumi-sticker-jiggle .46s cubic-bezier(.22,.8,.25,1)}
+@keyframes lumi-sticker-jiggle{0%{transform:translate3d(0,0,0) rotate(0)}22%{transform:translate3d(-2px,1px,0) rotate(-.35deg)}48%{transform:translate3d(2px,-1px,0) rotate(.35deg)}72%{transform:translate3d(-1px,0,0) rotate(-.15deg)}100%{transform:translate3d(0,0,0) rotate(0)}}
+@media(prefers-reduced-motion:reduce){#stage,.view.stk-jiggle{animation:none!important}}
+</style>
+
 </body>
 </html>
