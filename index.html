@@ -338,5 +338,19 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 #lumi-install-card .lf-btn{box-shadow:0 6px 22px rgba(145,70,255,.3)}
 #lumi-install-card .lf-btn:active{transform:scale(.98)}
 </style>
+<style id="lumi-glass-v2">
+/* Consistent translucent glass surfaces across Lumi overlays and page transitions */
+:root{--lumi-glass-bg:rgba(20,12,66,.48);--lumi-glass-border:rgba(255,255,255,.32)}
+.view{transition:opacity .42s ease,transform .48s cubic-bezier(.2,.75,.2,1),filter .42s ease}
+.view:not(.on){filter:blur(3px)}
+#lumi-modal{background:rgba(5,3,28,.38);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+#lumi-panel{background:linear-gradient(145deg,rgba(45,28,112,.72),rgba(8,39,102,.68));border:1px solid var(--lumi-glass-border);backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);box-shadow:0 20px 70px rgba(4,1,24,.45),inset 0 1px rgba(255,255,255,.16)}
+#lumi-thread,#lumi-compose,.lf-glass{background:rgba(25,15,75,.38)!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(24px) saturate(155%)!important;-webkit-backdrop-filter:blur(24px) saturate(155%)!important;box-shadow:0 12px 38px rgba(5,1,35,.25),inset 0 1px rgba(255,255,255,.13)}
+#lumi-settings-trigger{background:linear-gradient(110deg,rgba(154,64,255,.24),rgba(36,145,255,.2));border-color:rgba(255,255,255,.38);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
+#lumi-panel input,#lumi-panel select{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.34);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#lumi-panel .lf-btn.secondary{background:rgba(255,255,255,.13);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#lumi-toast{background:rgba(25,16,74,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+@media(prefers-reduced-motion:reduce){.view,.view:not(.on){transition:none;filter:none}}
+</style>
 </body>
 </html>
