@@ -153,6 +153,15 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
 })();
 </script>
 
+<style id="lumi-chat-empty-polish-v1">
+#lumi-chat-layer{inset:13% 4% 16%;z-index:50}
+#lumi-thread{background:linear-gradient(145deg,rgba(17,15,64,.56),rgba(16,43,112,.46));}
+#lumi-chat-empty-v1{animation:lumi-chat-welcome .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lumi-chat-welcome{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+#lumi-compose{flex-shrink:0;min-height:58px}
+#lumi-input{font-size:14px}
+@media(prefers-reduced-motion:reduce){#lumi-chat-empty-v1{animation:none}}
+</style>
 <style id="lumi-functional-style">
 #lumi-chat-layer{position:absolute;inset:13% 4% 16%;z-index:30;display:none;flex-direction:column;gap:10px;pointer-events:auto}
 #lumi-chat-layer.active{display:flex}
@@ -245,10 +254,16 @@ try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(configKey)||'{}'));his
 $('lumi-provider').value=cfg.provider;$('lumi-model').value=cfg.model;$('lumi-key').value=cfg.key||'';$('lumi-backup-provider').value=cfg.backupProvider||'gemini';$('lumi-backup-model').value=cfg.backupModel||'gemini-2.5-flash';$('lumi-backup-key').value=cfg.backupKey||'';
 function toast(s){var t=$('lumi-toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.style.display='none'},2800)}
 function currentView(){return scene.querySelector('.view.on')}
-function showLayers(){var v=currentView(),isChat=!!(v&&v.querySelector('.piece'));var chatOn=!!(v&&v===scene.querySelectorAll('.view')[1]);chat.classList.toggle('active',chatOn);$('lumi-settings-trigger').classList.toggle('active',!!(v&&v===scene.querySelectorAll('.view')[4]));}
+var wasChat=false;function showLayers(){var v=currentView(),chatOn=!!(v&&v.dataset.screen==='chat');chat.classList.toggle('active',chatOn);$('lumi-settings-trigger').classList.toggle('active',!!(v&&v.dataset.screen==='set'));if(chatOn&&!wasChat){setTimeout(function(){if(chat.classList.contains('active'))input.focus({preventScroll:true})},220)}wasChat=chatOn;}
 var mo=new MutationObserver(showLayers);mo.observe(scene,{subtree:true,attributes:true,attributeFilter:['class']});showLayers();
-function addMsg(role,text,save){var d=document.createElement('div');d.className='lf-msg '+role;d.textContent=text;thread.appendChild(d);thread.scrollTop=thread.scrollHeight;if(save!==false){history.push({role:role==='user'?'user':'assistant',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}}
+function addMsg(role,text,save){var empty=$('lumi-chat-empty-v1');if(empty)empty.remove();var d=document.createElement('div');d.className='lf-msg '+role;d.textContent=text;thread.appendChild(d);thread.scrollTop=thread.scrollHeight;if(save!==false){history.push({role:role==='user'?'user':'assistant',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}}
 history.forEach(function(m){addMsg(m.role==='user'?'user':'ai',m.content,false)});
+if(!history.length){
+ var empty=document.createElement('div');empty.id='lumi-chat-empty-v1';empty.style.cssText='margin:auto;width:min(100%,310px);padding:20px 16px;text-align:center;color:#fff';
+ empty.innerHTML='<div style="font-size:34px;margin-bottom:9px">✦</div><div style="font-size:17px;font-weight:750;margin-bottom:7px">Salom! Men LUMI</div><div style="font-size:12px;line-height:1.55;color:#e4e1ff">Suhbatni shu yerdan boshlaymiz. Savolingizni yozing yoki mikrofon tugmasini bosing.</div><button id="lumi-chat-connect-v1" type="button" style="margin-top:15px;padding:10px 15px;border:1px solid #ffffff55;border-radius:13px;color:#fff;background:linear-gradient(110deg,#8e4dff,#347dff);font-weight:650">AI xizmatini ulash</button><div style="font-size:10px;color:#c8c2ef;margin-top:9px">AI javoblari uchun Sozlamalarda API kalit kerak bo‘ladi.</div>';
+ thread.appendChild(empty);
+ $('lumi-chat-connect-v1').addEventListener('click',function(){openSettings()});
+}
 function mood(s){s=(s||'').toLowerCase();var m;
 if(/xursand|quvon|zo.r|rahmat|sevind|happy|great|love|😊|😁/.test(s))m={f:'hue-rotate(42deg) saturate(1.35)',n:'quvnoq',c:'#ffb5df'};
 else if(/xafa|yomon|siqil|tushkun|sad|sorry|😢|😭/.test(s))m={f:'hue-rotate(205deg) saturate(1.1)',n:'muloyim',c:'#9bd8ff'};
