@@ -212,11 +212,13 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
   <input id="lumi-backup-key" type="password" placeholder="Ikkinchi API kalit" autocomplete="off" />
   <div class="lf-row"><button id="lumi-key-toggle" class="lf-btn secondary">Kalitni ko‘rsatish</button><button id="lumi-save" class="lf-btn">Saqlash</button></div>
   <div class="lf-row"><button id="lumi-test" class="lf-btn secondary">Ulanishni tekshirish</button><button id="lumi-close" class="lf-btn secondary">Yopish</button></div>
-  <hr style="border-color:#ffffff2b;margin:17px 0 10px">
-  <h3 style="font-size:15px">Ilovani o‘rnatish</h3>
-  <p>LUMI’ni telefon bosh ekraniga ilova sifatida qo‘shing. O‘rnatish tugmasi mos brauzerda ko‘rinadi.</p>
-  <button id="lumi-install" class="lf-btn" style="width:100%">⬇ Ilovani o‘rnatish</button>
-  <div id="lumi-status"></div>
+  <section id="lumi-install-card" style="margin:12px 0 16px;padding:13px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,#a12eea55,#2678ff55)">
+   <h3 style="font-size:15px;margin-bottom:5px">📲 Ilovani telefonga o‘rnatish</h3>
+   <p style="margin-bottom:9px">LUMI bosh ekranda alohida ilova kabi ochiladi. O‘rnatish uchun quyidagi tugmani bosing.</p>
+   <button id="lumi-install" class="lf-btn" style="width:100%;min-height:46px;font-size:13px">⬇ LUMI’ni o‘rnatish</button>
+   <div id="lumi-status" aria-live="polite" style="margin-top:8px"></div>
+  </section>
+  <hr style="border-color:#ffffff2b;margin:12px 0 10px">
  </div>
 </div>
 <div id="lumi-toast"></div>
@@ -287,8 +289,22 @@ window.LUMI=window.LUMI||{};window.LUMI.toggleLiveMic=function(){if(liveActive)s
 $('lumi-mic').addEventListener('click',function(){if(!SR){toast('Ovoz tanish bu brauzerda yo‘q. Xabarni yozib yuboring.');return}if(listening){try{rec.stop()}catch(e){}return}rec=new SR();rec.lang='uz-UZ';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=function(){listening=true;$('lumi-voice-state').textContent='Sizni tinglayapman…';$('lumi-mic').textContent='■'};rec.onerror=function(e){listening=false;$('lumi-voice-state').textContent='';$('lumi-mic').textContent='🎙';toast('Mikrofon xatosi: '+e.error)};rec.onend=function(){listening=false;$('lumi-mic').textContent='🎙'};rec.onresult=function(e){var t=e.results[0][0].transcript;$('lumi-voice-state').textContent='';send(t,true)};try{rec.start()}catch(e){toast('Mikrofonni ishga tushirib bo‘lmadi')}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')modal.classList.remove('active')});
 window.LUMI.openSettings=openSettings;window.LUMI.send=send;
-var installPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;$('lumi-install').disabled=false});
-$('lumi-install').addEventListener('click',function(){if(installPrompt){installPrompt.prompt();installPrompt.userChoice.then(function(c){status.textContent=c.outcome==='accepted'?'Ilova o‘rnatilmoqda.':'O‘rnatish bekor qilindi.';installPrompt=null})}else{status.textContent='Brauzer menyusidan “Add to Home screen / Bosh ekranga qo‘shish”ni tanlang.'}});
+var installPrompt=null;
+function installHelp(){
+ var ua=navigator.userAgent||'';
+ if(/iPhone|iPad|iPod/i.test(ua))status.textContent='Safari’da “Share / Ulashish” tugmasini bosing, so‘ng “Add to Home Screen / Bosh ekranga qo‘shish”ni tanlang.';
+ else status.textContent='Chrome’da yuqoridagi ⋮ menyuni oching va “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.';
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;$('lumi-install').disabled=false;status.textContent='LUMI o‘rnatishga tayyor.'});
+window.addEventListener('appinstalled',function(){installPrompt=null;status.textContent='LUMI muvaffaqiyatli o‘rnatildi.'});
+$('lumi-install').addEventListener('click',function(){
+ if(installPrompt){
+  installPrompt.prompt();
+  installPrompt.userChoice.then(function(c){status.textContent=c.outcome==='accepted'?'LUMI o‘rnatilmoqda.':'O‘rnatish bekor qilindi.';installPrompt=null}).catch(installHelp);
+ }else if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
+  status.textContent='LUMI allaqachon ilova sifatida o‘rnatilgan.';
+ }else installHelp();
+});
 if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
 })();
 </script>
@@ -314,5 +330,13 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 @media(prefers-reduced-motion:reduce){#stage,.view.stk-jiggle{animation:none!important}}
 </style>
 
+<style id="lumi-finish-polish">
+/* Hide the fake clock/network/battery artwork baked into the home wallpaper. */
+.view[data-screen="home"]::before,.view[data-screen="home"]::after{content:"";position:absolute;z-index:4;top:0;height:7.2%;pointer-events:none;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:linear-gradient(135deg,rgba(15,2,32,.94),rgba(38,4,56,.78));border-bottom:1px solid rgba(255,255,255,.08)}
+.view[data-screen="home"]::before{left:0;width:29%;border-bottom-right-radius:22px}
+.view[data-screen="home"]::after{right:0;width:31%;border-bottom-left-radius:22px}
+#lumi-install-card .lf-btn{box-shadow:0 6px 22px rgba(145,70,255,.3)}
+#lumi-install-card .lf-btn:active{transform:scale(.98)}
+</style>
 </body>
 </html>
