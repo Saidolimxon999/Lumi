@@ -1,0 +1,19 @@
+{
+  "name": "LUMI AI",
+  "short_name": "LUMI",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17104b",
+  "theme_color": "#17104b",
+  "description": "LUMI — ovozli AI suhbatdosh",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
