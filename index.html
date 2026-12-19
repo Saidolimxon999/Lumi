@@ -234,7 +234,7 @@ else m={f:'hue-rotate(165deg) saturate(1.2)',n:'xotirjam',c:'#9df5ef'};
 scene.style.filter=m.f;document.documentElement.style.setProperty('--lumi-mood',m.c);return m}
 function speak(text){if(!('speechSynthesis'in window)){toast('Bu brauzer ovozli javobni qo‘llamaydi');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=1;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){toast('Ovoz chiqarishda xatolik')}}
 function apiCall(prompt){
-if(!cfg.key){openSettings();throw new Error('Avval AI API kalitini ulang.')}
+if(!cfg.key){openSettings();return Promise.reject(new Error('Avval AI API kalitini ulang.'))}
 var msgs=history.filter(function(m){return m.role==='user'||m.role==='assistant'}).slice(-16);
 if(cfg.provider==='gemini'){
 var model=cfg.model||'gemini-2.5-flash';
