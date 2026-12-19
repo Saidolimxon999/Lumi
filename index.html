@@ -82,7 +82,7 @@ var V={
  prof:{r:[680,551,1003,1000],s:940,hs:[[958,583,34,34,0,1],[697,768,98,57],[800,768,85,57],[890,768,100,57],[748,833,190,34],[703,876,285,60]]}
 };
 var views={},looks=['hue-rotate(0deg)','hue-rotate(-150deg) saturate(1.15)','hue-rotate(48deg) saturate(1.2)','hue-rotate(92deg) saturate(1.3) brightness(1.05)','hue-rotate(-42deg) saturate(1.15)'],li=0;
-function look(){li=(li+1)%looks.length;scene.style.filter=looks[li]}
+function look(){/* Keep page colors stable; mood colors are controlled by the sticker only. */}
 function go(n){for(var k in views)views[k].classList.toggle('on',k==n);var ti=TABS.indexOf(n);if(ti>-1)setLens(ti,1)}
 function fx(x,y,big){var b=stage.getBoundingClientRect(),s=big?b.width*.5:b.width*.3,d=document.createElement('div');d.className='ring';
  d.style.cssText+='left:'+(x-b.left)+'px;top:'+(y-b.top)+'px;width:'+s+'px;height:'+s+'px';stage.appendChild(d);setTimeout(function(){d.remove()},850);
@@ -547,6 +547,19 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 #scene .view[data-screen="home"]::before{left:0;width:27%;border-radius:0 0 18px 0}
 #scene .view[data-screen="home"]::after{right:0;width:34%;border-radius:0 0 0 18px}
 #scene .view:not([data-screen="home"])::before{content:"";position:absolute;z-index:40;left:0;right:0;top:0;height:3.8%;pointer-events:none;background:linear-gradient(180deg,rgba(15,8,55,.96),rgba(15,8,55,.72));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+</style>
+
+<style id="lumi-menu-clarity-v1">
+/* Sharpen all LUMI menu artwork without cropping or changing its layout. */
+#scene{filter:none!important}
+#scene .view.on{filter:brightness(1.13) contrast(1.09) saturate(1.12)!important}
+#scene .view.on .piece{filter:brightness(1.07) contrast(1.08) saturate(1.08)}
+#scene .view.on .btn{backdrop-filter:blur(17px) saturate(165%);-webkit-backdrop-filter:blur(17px) saturate(165%)}
+#lumi-chat-layer .lf-glass,#lumi-thread,#lumi-compose{background:linear-gradient(135deg,rgba(24,18,78,.54),rgba(13,42,105,.48))!important;border-color:rgba(255,255,255,.42)!important;backdrop-filter:blur(28px) saturate(170%)!important;-webkit-backdrop-filter:blur(28px) saturate(170%)!important}
+#lumi-panel,#lumi-account-panel{border-color:rgba(255,255,255,.48)!important;box-shadow:0 18px 58px rgba(3,1,25,.42),inset 0 1px rgba(255,255,255,.22)!important}
+#lumi-panel input,#lumi-panel select,#lumi-account-panel input{background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.43)!important}
+.ni{filter:contrast(1.12) brightness(1.08)}
+@media(prefers-reduced-motion:reduce){#scene .view.on{filter:brightness(1.13) contrast(1.09) saturate(1.12)!important}}
 </style>
 
 </body>
