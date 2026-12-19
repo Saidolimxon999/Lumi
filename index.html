@@ -121,7 +121,7 @@ function setLens(i,anim){if(i==cur)return;lens.style.left=TC[i]+'%';items.forEac
 TABS.forEach(function(t,i){var el=document.createElement('div');el.className='ni btn';el.style.left=(TC[i]-11)+'%';el.style.setProperty('--a','.08');
  el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',LAB[i]);
  el.innerHTML='<svg viewBox="0 0 24 24">'+ICO[i]+'</svg><span>'+LAB[i]+'</span>';
- function act(x,y){fx(x,y,false);look();setLens(i,1);setTimeout(function(){go(t)},200)}
+ function act(x,y){fx(x,y,false);setLens(i,1);setTimeout(function(){go(t)},200)}
  el.addEventListener('pointerdown',function(e){el.classList.remove('jelly');el.classList.add('down');act(e.clientX,e.clientY)});
  function up(){if(el.classList.contains('down')){el.classList.remove('down');void el.offsetWidth;el.classList.add('jelly')}}
  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){el.addEventListener(ev,up)});
@@ -331,10 +331,7 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 </style>
 
 <style id="lumi-finish-polish">
-/* Hide the fake clock/network/battery artwork baked into the home wallpaper. */
-.view[data-screen="home"]::before,.view[data-screen="home"]::after{content:"";position:absolute;z-index:4;top:0;height:7.2%;pointer-events:none;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:linear-gradient(135deg,rgba(15,2,32,.94),rgba(38,4,56,.78));border-bottom:1px solid rgba(255,255,255,.08)}
-.view[data-screen="home"]::before{left:0;width:29%;border-bottom-right-radius:22px}
-.view[data-screen="home"]::after{right:0;width:31%;border-bottom-left-radius:22px}
+/* Removed incorrect top masks: keep the full original wallpaper visible. */
 #lumi-install-card .lf-btn{box-shadow:0 6px 22px rgba(145,70,255,.3)}
 #lumi-install-card .lf-btn:active{transform:scale(.98)}
 </style>
