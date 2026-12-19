@@ -65,7 +65,7 @@ body{display:flex;align-items:center;justify-content:center;touch-action:manipul
 </style>
 </head>
 <body>
-<div class="stage" id="stage"><div class="scene" id="scene"></div></div>
+<div class="stage" id="stage"><div class="scene" id="scene"></div><div id="lumi-overlay-root"></div></div>
 <script>
 (function(){
 var IM={home:[758,1346],grid:[1010,1010]},K=1346/758,FILL={"chat": ["#21116f", "#082b82"], "stk": ["#21116f", "#082b82"], "life": ["#21116f", "#082b82"], "set": ["#21116f", "#082b82"], "prof": ["#21116f", "#082b82"]},SKIN={"le": ["#c998fd", "#d578fd"], "re": ["#4e99fc", "#7b6afc"], "m": ["#c2a4fc", "#9d8afc"]};
@@ -261,6 +261,7 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var stage=$('stage'),scene=$('scene'),chat=$('lumi-chat-layer'),modal=$('lumi-modal'),thread=$('lumi-thread'),input=$('lumi-input'),status=$('lumi-status');
+var overlayRoot=$('lumi-overlay-root');if(overlayRoot){overlayRoot.appendChild(chat);overlayRoot.appendChild($('lumi-settings-trigger'));overlayRoot.appendChild(modal)}
 if(!stage||!scene||!chat)return;
 var configKey='lumi_ai_config_v1',historyKey='lumi_chat_history_v1',cfg={provider:'openai',model:'gpt-4o-mini',key:'',backupProvider:'gemini',backupModel:'gemini-2.5-flash',backupKey:''},history=[];
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(configKey)||'{}'));history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch(e){}
@@ -272,12 +273,7 @@ var wasChat=false;function showLayers(){var v=currentView(),chatOn=!!(v&&v.datas
 var mo=new MutationObserver(showLayers);mo.observe(scene,{subtree:true,attributes:true,attributeFilter:['class']});showLayers();
 function addMsg(role,text,save){var empty=$('lumi-chat-empty-v1');if(empty)empty.remove();var d=document.createElement('div');d.className='lf-msg '+role;d.textContent=text;thread.appendChild(d);thread.scrollTop=thread.scrollHeight;if(save!==false){history.push({role:role==='user'?'user':'assistant',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}}
 history.forEach(function(m){addMsg(m.role==='user'?'user':'ai',m.content,false)});
-if(history.length&&history[history.length-1].role==='user'){
- var missed=document.createElement('div');missed.id='lumi-chat-retry-hint-v1';missed.style.cssText='margin:12px auto;padding:14px;max-width:92%;text-align:center;border:1px solid rgba(255,255,255,.25);border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:12px/1.5 system-ui';
- missed.innerHTML='<strong>LUMI javobi olinmagan.</strong><div style="margin-top:4px;color:#e4e1ff">AI API kalitini Sozlamalarda tekshiring, so‘ng xabarni qayta yuboring.</div><button id="lumi-chat-retry-settings-v1" type="button" style="margin-top:9px;padding:8px 12px;border:1px solid #ffffff55;border-radius:12px;background:linear-gradient(110deg,#8e4dff,#347dff);color:#fff">AI sozlamalarini ochish</button>';
- thread.appendChild(missed);
- document.getElementById('lumi-chat-retry-settings-v1').addEventListener('click',function(){openSettings()});
-}
+
 if(!history.length){
  var empty=document.createElement('div');empty.id='lumi-chat-empty-v1';empty.style.cssText='margin:auto;width:min(100%,310px);padding:20px 16px;text-align:center;color:#fff';
  empty.innerHTML='<div style="font-size:34px;margin-bottom:9px">✦</div><div style="font-size:17px;font-weight:750;margin-bottom:7px">Salom! Men LUMI</div><div style="font-size:12px;line-height:1.55;color:#e4e1ff">Suhbatni shu yerdan boshlaymiz. Savolingizni yozing yoki mikrofon tugmasini bosing.</div><button id="lumi-chat-connect-v1" type="button" style="margin-top:15px;padding:10px 15px;border:1px solid #ffffff55;border-radius:13px;color:#fff;background:linear-gradient(110deg,#8e4dff,#347dff);font-weight:650">AI xizmatini ulash</button><div style="font-size:10px;color:#c8c2ef;margin-top:9px">AI javoblari uchun Sozlamalarda API kalit kerak bo‘ladi.</div>';
@@ -290,7 +286,7 @@ else if(/xafa|yomon|siqil|tushkun|sad|sorry|😢|😭/.test(s))m={f:'hue-rotate(
 else if(/jahli|asab|g.azab|angry|mad|😠/.test(s))m={f:'hue-rotate(315deg) saturate(1.35)',n:'jo‘shqin',c:'#ff9c9c'};
 else if(/hayajon|ajoyib|zo‘r|wow|excited|🔥|🤩/.test(s))m={f:'hue-rotate(275deg) saturate(1.45)',n:'hayajonli',c:'#d8a8ff'};
 else m={f:'hue-rotate(165deg) saturate(1.2)',n:'xotirjam',c:'#9df5ef'};
-scene.style.filter=m.f;document.documentElement.style.setProperty('--lumi-mood',m.c);return m}
+document.documentElement.style.setProperty('--lumi-mood',m.c);return m}
 var voiceProvider='openai',voiceApiKey=cfg.key;
 function browserSpeak(text){if(!('speechSynthesis'in window)){toast('Bu brauzer ovozli javobni qo‘llamaydi');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=1;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){toast('Ovoz chiqarishda xatolik')}}
 function speak(text){if(voiceProvider==='openai'&&voiceApiKey){fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+voiceApiKey,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'alloy',input:text,instructions:'Speak naturally and warmly in Uzbek.',response_format:'mp3'})}).then(function(r){if(!r.ok)throw new Error('OpenAI ovoz xatosi '+r.status);return r.blob()}).then(function(blob){var url=URL.createObjectURL(blob),audio=new Audio(url);audio.onended=function(){URL.revokeObjectURL(url)};audio.onerror=function(){URL.revokeObjectURL(url);browserSpeak(text)};audio.play().catch(function(){URL.revokeObjectURL(url);browserSpeak(text)})}).catch(function(){browserSpeak(text)});return}browserSpeak(text)}
@@ -349,8 +345,8 @@ $('lumi-close').addEventListener('click',function(){modal.classList.remove('acti
 modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('active')});
 $('lumi-provider').addEventListener('change',function(){if(this.value==='gemini'){$('lumi-model').value='gemini-2.5-flash'}else $('lumi-model').value='gpt-4o-mini'});
 $('lumi-key-toggle').addEventListener('click',function(){var k=$('lumi-key');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Kalitni ko‘rsatish':'Kalitni yashirish'});
-$('lumi-save').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim(),backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Kamida bitta API key kiriting.';return}try{localStorage.setItem(configKey,JSON.stringify(cfg));status.textContent='Asosiy va zahiraviy API sozlamalari saqlandi.';toast('AI API sozlamalari saqlandi')}catch(e){status.textContent='Saqlash imkoni bo‘lmadi.'}});
-$('lumi-test').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Avval kamida bitta API key kiriting.';return}status.textContent='Ulanish tekshirilmoqda…';var old=history;history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){status.textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){status.textContent='Ulanish xatosi: '+e.message}).finally(function(){history=old})});
+$('lumi-save').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim(),backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Kamida bitta API key kiriting.';return}try{localStorage.setItem(configKey,JSON.stringify(cfg));voiceProvider=cfg.provider;voiceApiKey=cfg.key;status.textContent='Asosiy va zahiraviy API sozlamalari saqlandi.';toast('AI API sozlamalari saqlandi')}catch(e){status.textContent='Saqlash imkoni bo‘lmadi.'}});
+$('lumi-test').addEventListener('click',function(){var savedHistory=history;var savedCfg=cfg;cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim()||'gpt-4o-mini',key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim()||'gemini-2.5-flash',backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Avval kamida bitta API key kiriting.';return}status.textContent='Ulanish tekshirilmoqda…';history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){status.textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){status.textContent='Ulanish xatosi: '+e.message}).finally(function(){history=savedHistory;cfg=savedCfg})});
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
 var liveRec=null,liveActive=false,liveRestart=null;
 function liveStatus(t){var el=$('lumi-live-indicator');if(el){el.textContent=t;el.style.display=t?'block':'none'}}
@@ -604,18 +600,28 @@ body{display:block;overflow:hidden}
 #stage .scene,#stage .view{position:absolute;inset:0}
 #stage .view[data-screen="home"],#stage .view[data-screen="home"] .piece{filter:none!important}
 </style>
-<style id="lumi-viewport-background-v2">
-/* Keep the artwork at its original 758:1346 ratio; fill the unused screen bands with its navy-violet palette. */
+<style id="lumi-viewport-background-v3">
+/* Preserve the original artwork aspect ratio and fill only the unused outer bands. */
 html,body{width:100%;height:100%;min-height:100%;margin:0}
 body{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 12%,#20105c 0%,#100b3d 34%,#080b32 68%,#05091f 100%)!important}
 #stage.stage{position:relative!important;inset:auto!important;flex:0 0 auto!important;width:min(100vw,calc(100dvh * 758 / 1346))!important;height:auto!important;aspect-ratio:758/1346!important;max-width:100vw!important;max-height:100dvh!important;margin:0 auto!important;overflow:hidden!important;background:transparent!important}
-#stage .scene,#stage .view{position:absolute;inset:0}
-#lumi-chat-layer{position:fixed!important;inset:calc(env(safe-area-inset-top,0px) + 10px) 4% calc(env(safe-area-inset-bottom,0px) + 12px)!important;z-index:10000!important;display:none;flex-direction:column;gap:9px;pointer-events:auto}
-#lumi-chat-layer.active{display:flex!important}
-#lumi-thread{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:10px!important}
-#lumi-chat-empty-v1{flex:1 0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:150px!important}
-#lumi-compose{flex:0 0 auto!important;min-height:58px!important;position:relative!important;z-index:2!important}
-#lumi-settings-trigger.active{z-index:10001!important}
+#stage .scene{position:absolute;inset:0}
+#lumi-overlay-root{position:absolute;inset:0;z-index:40;pointer-events:none}
+#lumi-chat-layer{position:absolute!important;inset:13% 4% 16%!important;z-index:50!important;display:none;flex-direction:column;gap:10px;pointer-events:none}
+#lumi-chat-layer.active{display:flex!important;pointer-events:auto}
+#lumi-thread{flex:1 1 0!important;min-height:0!important;overflow:auto!important}
+#lumi-compose{flex:0 0 auto!important;min-height:58px!important}
+#lumi-settings-trigger{position:absolute!important;z-index:55!important;pointer-events:auto!important}
+#lumi-modal{position:absolute!important;inset:0!important;z-index:80!important;pointer-events:none}
+#lumi-modal.active{pointer-events:auto!important}
+#lumi-toast{position:absolute!important;z-index:90!important;bottom:18%!important}
+#lumi-overlay-root #lumi-chat-layer.active{pointer-events:auto}
+#scene .view[data-screen="home"]{filter:none!important}
+#scene .view[data-screen="home"] .piece{filter:none!important}
+</style>
+<style id="lumi-home-baked-status-mask-v1">
+/* Hide only the tiny fake status strip baked into the hero artwork; leave logo and mascot intact. */
+#scene .view[data-screen="home"]::after{content:"";position:absolute;left:0;right:0;top:0;height:4.7%;background:linear-gradient(180deg,#080a2c 0%,rgba(8,10,44,.94) 75%,rgba(8,10,44,0) 100%);pointer-events:none;z-index:4}
 </style>
 </body>
 </html>
