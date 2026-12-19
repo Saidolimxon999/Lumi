@@ -544,32 +544,25 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
 })();
 </script>
 
-<style id="lumi-hide-baked-status-icons-v1">
-/* Mask only decorative status icons embedded in the mockup images. */
-#scene .view[data-screen="home"]::before,#scene .view[data-screen="home"]::after{content:"";position:absolute;z-index:40;top:0;height:5.6%;pointer-events:none;background:linear-gradient(180deg,rgba(7,3,24,.97),rgba(10,4,30,.84));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-#scene .view[data-screen="home"]::before{left:0;width:27%;border-radius:0 0 18px 0}
-#scene .view[data-screen="home"]::after{right:0;width:34%;border-radius:0 0 0 18px}
-#scene .view:not([data-screen="home"])::before{content:"";position:absolute;z-index:40;left:0;right:0;top:0;height:3.8%;pointer-events:none;background:linear-gradient(180deg,rgba(15,8,55,.96),rgba(15,8,55,.72));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-</style>
 
-<style id="lumi-menu-clarity-v2">
-/* Sharpen only Chat, Stickers and Settings; leave Home unchanged. */
-#scene .view[data-screen="home"]{filter:none!important}
-#scene .view[data-screen="chat"],#scene .view[data-screen="stk"],#scene .view[data-screen="set"]{filter:none!important}
-#scene .view[data-screen="chat"] .piece,#scene .view[data-screen="stk"] .piece,#scene .view[data-screen="set"] .piece{filter:brightness(1.13) contrast(1.18) saturate(1.14)!important}
-#scene .view[data-screen="chat"]::before,#scene .view[data-screen="stk"]::before,#scene .view[data-screen="set"]::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:.25}
+
+
+
+<style id="lumi-all-menus-clarity-v3">
+/* Restore Home artwork. Improve legibility on the other tabs only. */
+#scene .view[data-screen="home"],#scene .view[data-screen="home"] .piece{filter:none!important}
+#scene .view:not([data-screen="home"]){filter:none!important}
+#scene .view:not([data-screen="home"]) .piece{filter:brightness(1.09) contrast(1.12) saturate(1.08)!important}
+#scene .view:not([data-screen="home"]) .btn{backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%)}
 #lumi-chat-layer{inset:12% 4% 16%!important;gap:8px!important}
-#lumi-thread{background:linear-gradient(145deg,rgba(12,10,54,.34),rgba(9,37,105,.28))!important;border-color:rgba(255,255,255,.5)!important;backdrop-filter:blur(10px) saturate(135%)!important;-webkit-backdrop-filter:blur(10px) saturate(135%)!important}
-#lumi-compose{background:linear-gradient(110deg,rgba(37,25,116,.82),rgba(12,67,145,.8))!important;border-color:rgba(255,255,255,.58)!important;backdrop-filter:blur(12px) saturate(145%)!important;-webkit-backdrop-filter:blur(12px) saturate(145%)!important}
+#lumi-thread{background:linear-gradient(145deg,rgba(12,10,54,.42),rgba(9,37,105,.36))!important;border:1px solid rgba(255,255,255,.48)!important;backdrop-filter:blur(13px) saturate(145%)!important;-webkit-backdrop-filter:blur(13px) saturate(145%)!important}
+#lumi-compose{background:linear-gradient(110deg,rgba(37,25,116,.86),rgba(12,67,145,.84))!important;border:1px solid rgba(255,255,255,.56)!important;backdrop-filter:blur(14px) saturate(150%)!important;-webkit-backdrop-filter:blur(14px) saturate(150%)!important}
 #lumi-thread .lf-msg{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-#lumi-chat-empty-v1,#lumi-chat-retry-hint-v1{display:block!important;visibility:visible!important;opacity:1!important;color:#fff!important}
 #lumi-chat-layer .lf-glass{box-shadow:0 8px 24px rgba(5,1,35,.22),inset 0 1px rgba(255,255,255,.18)}
-#lumi-modal{backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
-#lumi-panel{background:linear-gradient(145deg,rgba(38,24,104,.98),rgba(8,39,102,.97))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#lumi-panel input,#lumi-panel select{background:rgba(255,255,255,.16)!important}
-#lumi-install-settings-quick{backdrop-filter:blur(10px) saturate(140%)!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important}
-.view.on{animation:none!important}
+#lumi-modal{backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+#lumi-panel{background:linear-gradient(145deg,rgba(38,24,104,.96),rgba(8,39,102,.95))!important}
+#lumi-panel input,#lumi-panel select{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.42)!important}
+#lumi-install-settings-quick{backdrop-filter:blur(14px) saturate(150%)!important;-webkit-backdrop-filter:blur(14px) saturate(150%)!important}
 </style>
-
 </body>
 </html>
