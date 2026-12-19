@@ -250,6 +250,16 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var stage=$('stage'),scene=$('scene'),chat=$('lumi-chat-layer'),modal=$('lumi-modal'),thread=$('lumi-thread'),input=$('lumi-input'),status=$('lumi-status');
+var settingsView=scene.querySelector('.view[data-screen="set"]');
+if(settingsView){
+ var quick=document.createElement('section');
+ quick.id='lumi-install-settings-quick';
+ quick.innerHTML='<div style="font-size:20px;margin-bottom:5px">📲</div><strong style="display:block;font-size:14px">LUMI ilovasini o‘rnatish</strong><span style="display:block;font-size:11px;line-height:1.35;margin-top:5px">Telefon bosh ekraniga qo‘shing</span><button type="button" id="lumi-install-settings-button">⬇ Ilovani yuklab olish</button><div id="lumi-install-settings-status" aria-live="polite"></div>';
+ quick.style.cssText='position:absolute;z-index:70;left:7%;right:7%;top:12%;padding:13px 14px;border:1px solid rgba(255,255,255,.52);border-radius:20px;background:linear-gradient(125deg,rgba(104,53,205,.84),rgba(20,93,191,.82));box-shadow:0 10px 32px rgba(20,15,100,.32),inset 0 1px rgba(255,255,255,.25);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:white;font:13px system-ui;pointer-events:auto';
+ var st=document.createElement('style');st.textContent='#lumi-install-settings-button{width:100%;min-height:42px;margin-top:10px;border:1px solid #ffffff70;border-radius:13px;background:linear-gradient(100deg,#a34cff,#397dff);color:#fff;font-weight:700;font-size:13px}#lumi-install-settings-status{font-size:11px;line-height:1.4;margin-top:7px;color:#fff0c9}';document.head.appendChild(st);
+ settingsView.appendChild(quick);
+}
+
 if(!stage||!scene||!chat)return;
 var configKey='lumi_ai_config_v1',historyKey='lumi_chat_history_v1',cfg={provider:'openai',model:'gpt-4o-mini',key:'',backupProvider:'gemini',backupModel:'gemini-2.5-flash',backupKey:''},history=[];
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(configKey)||'{}'));history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch(e){}
@@ -325,6 +335,20 @@ function installHelp(){
  else status.textContent='Chrome’da yuqoridagi ⋮ menyuni oching va “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.';
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;$('lumi-install').disabled=false;status.textContent='LUMI o‘rnatishga tayyor.'});
+function installFromSettings(){
+ var out=$('lumi-install-settings-status');
+ if(installPrompt){
+  installPrompt.prompt();
+  installPrompt.userChoice.then(function(c){out.textContent=c.outcome==='accepted'?'LUMI o‘rnatilmoqda.':'O‘rnatish bekor qilindi.';installPrompt=null}).catch(function(){out.textContent='Chrome menyusi ⋮ → Ilovani o‘rnatish bandini tanlang.'});
+ }else if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){
+  out.textContent='LUMI allaqachon ilova sifatida o‘rnatilgan.';
+ }else{
+  out.textContent='Chrome’da yuqoridagi ⋮ menyuni bosing → “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”.';
+ }
+}
+var quickInstallButton=$('lumi-install-settings-button');
+if(quickInstallButton)quickInstallButton.addEventListener('click',installFromSettings);
+
 window.addEventListener('appinstalled',function(){installPrompt=null;status.textContent='LUMI muvaffaqiyatli o‘rnatildi.'});
 $('lumi-install').addEventListener('click',function(){
  if(installPrompt){
