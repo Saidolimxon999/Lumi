@@ -131,17 +131,21 @@ TABS.forEach(function(t,i){var el=document.createElement('div');el.className='ni
 scene.appendChild(bar);
 var hb=document.createElement('div');hb.className='hbar';scene.appendChild(hb);
 go('home');
-// Add install card only after the Settings view has actually been created.
+// LUMI Settings: visible install card, created after all screen views exist.
 var settingsView=views.set;
-if(settingsView&&!$('lumi-install-settings-quick')){
+if(settingsView){
+ var previousInstall=$('lumi-install-settings-quick');
+ if(previousInstall)previousInstall.remove();
  var quick=document.createElement('section');
  quick.id='lumi-install-settings-quick';
- quick.innerHTML='<div style="font-size:20px;margin-bottom:5px">📲</div><strong style="display:block;font-size:14px">LUMI ilovasini o‘rnatish</strong><span style="display:block;font-size:11px;line-height:1.35;margin-top:5px">Telefon bosh ekraniga qo‘shing</span><button type="button" id="lumi-install-settings-button">⬇ Ilovani yuklab olish</button><div id="lumi-install-settings-status" aria-live="polite"></div>';
- quick.style.cssText='position:absolute;z-index:70;left:7%;right:7%;top:12%;padding:13px 14px;border:1px solid rgba(255,255,255,.52);border-radius:20px;background:linear-gradient(125deg,rgba(104,53,205,.84),rgba(20,93,191,.82));box-shadow:0 10px 32px rgba(20,15,100,.32),inset 0 1px rgba(255,255,255,.25);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:white;font:13px system-ui;pointer-events:auto';
- var st=document.createElement('style');st.textContent='#lumi-install-settings-quick{box-sizing:border-box}#lumi-install-settings-button{width:100%;min-height:42px;margin-top:10px;border:1px solid #ffffff70;border-radius:13px;background:linear-gradient(100deg,#a34cff,#397dff);color:#fff;font-weight:700;font-size:13px}#lumi-install-settings-status{font-size:11px;line-height:1.4;margin-top:7px;color:#fff0c9}';document.head.appendChild(st);
+ quick.innerHTML='<div style="font-size:22px;margin-bottom:5px">📲</div><strong style="display:block;font-size:15px">LUMI ilovasini o‘rnatish</strong><span style="display:block;font-size:12px;line-height:1.4;margin-top:5px">Ilovani telefon bosh ekraniga qo‘shing.</span><button type="button" id="lumi-install-settings-button">Ilovani o‘rnatish</button><div id="lumi-install-settings-status" aria-live="polite"></div>';
+ quick.style.cssText='position:absolute;display:block;visibility:visible;opacity:1;z-index:999999;left:5%;right:5%;top:10%;padding:16px;border:1px solid rgba(255,255,255,.68);border-radius:22px;background:linear-gradient(130deg,rgba(82,34,158,.96),rgba(12,67,151,.96));box-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.28);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);color:#fff;font:14px system-ui;pointer-events:auto';
+ var quickStyle=document.createElement('style');
+ quickStyle.textContent='#lumi-install-settings-quick{box-sizing:border-box}#lumi-install-settings-button{display:block;width:100%;min-height:46px;margin-top:12px;border:1px solid #ffffff88;border-radius:14px;background:linear-gradient(100deg,#b34dff,#367cff);color:#fff;font-size:14px;font-weight:750;pointer-events:auto}#lumi-install-settings-status{min-height:16px;font-size:11px;line-height:1.4;margin-top:8px;color:#fff0c9}';
+ document.head.appendChild(quickStyle);
  settingsView.appendChild(quick);
+ quick.querySelector('#lumi-install-settings-button').addEventListener('click',function(){window.dispatchEvent(new Event('lumi-install-request'))});
 }
-
 // home mascot: blinking eyes + talking mouth
 var home=views.home,R=[40,255,670,520],ch=mk(home,'home',R,[R[0]/7.58,R[1]/13.46,R[2]/7.58,R[3]/13.46],'char');
 ch.style.insertAdjacentHTML&&0;
@@ -339,6 +343,7 @@ function installHelp(){
  else status.textContent='Chrome’da yuqoridagi ⋮ menyuni oching va “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.';
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;$('lumi-install').disabled=false;status.textContent='LUMI o‘rnatishga tayyor.'});
+window.addEventListener('lumi-install-request',function(){installFromSettings()});
 function installFromSettings(){
  var out=$('lumi-install-settings-status');
  if(installPrompt){
@@ -535,6 +540,14 @@ if(mic)mic.addEventListener('click',function(e){e.stopPropagation();if(window.LU
  if(cfg)firebaseStatus('Firebase config saqlangan. Google provider Firebase Console’da yoqilgan bo‘lishi kerak.');
 })();
 </script>
+
+<style id="lumi-hide-baked-status-icons-v1">
+/* Mask only decorative status icons embedded in the mockup images. */
+#scene .view[data-screen="home"]::before,#scene .view[data-screen="home"]::after{content:"";position:absolute;z-index:40;top:0;height:5.6%;pointer-events:none;background:linear-gradient(180deg,rgba(7,3,24,.97),rgba(10,4,30,.84));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#scene .view[data-screen="home"]::before{left:0;width:27%;border-radius:0 0 18px 0}
+#scene .view[data-screen="home"]::after{right:0;width:34%;border-radius:0 0 0 18px}
+#scene .view:not([data-screen="home"])::before{content:"";position:absolute;z-index:40;left:0;right:0;top:0;height:3.8%;pointer-events:none;background:linear-gradient(180deg,rgba(15,8,55,.96),rgba(15,8,55,.72));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+</style>
 
 </body>
 </html>
