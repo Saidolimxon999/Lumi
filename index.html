@@ -264,5 +264,17 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')modal.classL
 window.LUMI={openSettings:openSettings,send:send};
 })();
 </script>
+
+<script id="lumi-home-mic-bridge">
+(function(){
+var scene=document.getElementById('scene'),stage=document.getElementById('stage');
+if(!scene||!stage)return;
+var home=scene.querySelector('.view');
+if(!home)return;
+var buttons=Array.prototype.slice.call(home.querySelectorAll('.btn'));
+var mic=buttons.find(function(el){var r=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),x=(r.left+r.width/2-s.left)/s.width,y=(r.top+r.height/2-s.top)/s.height;return x>.42&&x<.58&&y>.62&&y<.84&&r.width/s.width>.2});
+if(mic)mic.addEventListener('click',function(){var tab=scene.querySelector('.bar .ni:nth-child(2)');if(tab){tab.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));setTimeout(function(){var m=document.getElementById('lumi-mic');if(m)m.click()},420)}});
+})();
+</script>
 </body>
 </html>
