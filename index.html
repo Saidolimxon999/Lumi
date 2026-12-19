@@ -152,5 +152,117 @@ ch.addEventListener('pointerdown',function(e){ch.classList.remove('hop');void ch
 ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.classList.remove('hop')});
 })();
 </script>
+
+<style id="lumi-functional-style">
+#lumi-chat-layer{position:absolute;inset:13% 4% 16%;z-index:30;display:none;flex-direction:column;gap:10px;pointer-events:auto}
+#lumi-chat-layer.active{display:flex}
+.lf-glass{background:linear-gradient(135deg,rgba(27,18,82,.72),rgba(14,34,98,.58));border:1px solid rgba(210,205,255,.35);box-shadow:0 8px 28px rgba(25,10,100,.3),inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:22px;color:#fff}
+#lumi-thread{flex:1;min-height:0;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.lf-msg{max-width:86%;padding:10px 13px;border-radius:17px;font:500 13px/1.45 system-ui;white-space:pre-wrap;overflow-wrap:anywhere}
+.lf-msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(126,80,255,.9),rgba(45,125,255,.8));border:1px solid rgba(255,255,255,.3)}
+.lf-msg.ai{align-self:flex-start;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+#lumi-compose{display:flex;align-items:center;gap:7px;padding:7px 8px}
+#lumi-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:500 13px system-ui;padding:9px 7px}
+#lumi-input::placeholder{color:rgba(255,255,255,.68)}
+.lf-action{border:1px solid rgba(255,255,255,.38);background:linear-gradient(135deg,rgba(144,98,255,.72),rgba(37,123,255,.7));color:white;border-radius:50%;width:38px;height:38px;font-size:17px;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 15px #4023a866}
+.lf-action:active{transform:scale(.91)}
+#lumi-settings-trigger{position:absolute;z-index:32;left:8%;right:8%;top:62%;height:6%;border-radius:18px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(100deg,rgba(100,60,220,.25),rgba(30,150,255,.22));color:#fff;font:600 12px system-ui;backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;gap:8px}
+#lumi-settings-trigger.active{display:flex}
+#lumi-modal{position:absolute;z-index:80;inset:0;display:none;align-items:center;justify-content:center;padding:7%;background:rgba(5,4,30,.54);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#lumi-modal.active{display:flex}
+#lumi-panel{width:100%;max-height:86%;overflow:auto;padding:18px 16px 16px;border-radius:25px;background:linear-gradient(145deg,rgba(38,24,104,.94),rgba(8,39,102,.94));border:1px solid rgba(230,222,255,.42);box-shadow:0 18px 60px #05021caa;color:#fff;font-family:system-ui}
+#lumi-panel h3{margin:0 0 4px;font-size:18px}
+#lumi-panel p{font-size:11px;line-height:1.5;color:#dcd8ff;margin:0 0 12px}
+#lumi-panel label{display:block;font-size:11px;color:#e9e5ff;margin:10px 0 5px}
+#lumi-panel input,#lumi-panel select{box-sizing:border-box;width:100%;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.27);background:rgba(255,255,255,.1);color:white;padding:0 11px;outline:none;font-size:13px}
+#lumi-panel select option{color:#17113d}
+.lf-row{display:flex;gap:8px;margin-top:12px}
+.lf-btn{flex:1;min-height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.3);color:white;background:linear-gradient(120deg,#7445e8,#257bdc);font-weight:650;font-size:12px}
+.lf-btn.secondary{background:rgba(255,255,255,.1)}
+#lumi-status{font-size:11px;min-height:17px;margin-top:8px;color:#bdf6ff}
+#lumi-toast{position:absolute;z-index:90;left:12%;right:12%;bottom:17%;text-align:center;padding:10px 13px;border-radius:16px;background:rgba(25,20,75,.92);border:1px solid #ffffff44;color:white;font:12px system-ui;display:none}
+#lumi-voice-state{font:11px system-ui;color:#e5dcff;text-align:center;min-height:14px}
+@media(max-height:650px){#lumi-chat-layer{inset:12% 4% 17%}#lumi-panel{max-height:80%}}
+</style>
+<div id="lumi-chat-layer">
+ <div id="lumi-thread" class="lf-glass" aria-live="polite"></div>
+ <div id="lumi-voice-state"></div>
+ <div id="lumi-compose" class="lf-glass">
+  <button id="lumi-mic" class="lf-action" aria-label="Ovoz bilan yozish">🎙</button>
+  <input id="lumi-input" autocomplete="off" placeholder="LUMI ga xabar yozing..." />
+  <button id="lumi-send" class="lf-action" aria-label="Yuborish">➤</button>
+ </div>
+</div>
+<button id="lumi-settings-trigger">✧ AI API ulash va sozlash</button>
+<div id="lumi-modal" role="dialog" aria-modal="true" aria-label="AI sozlamalari">
+ <div id="lumi-panel">
+  <h3>✧ LUMI AI sozlamalari</h3>
+  <p>API kalit faqat shu brauzer qurilmasida saqlanadi. Uni GitHub’ga joylamang yoki boshqalarga yubormang. API ishlatilishi provayder hisobingizdan haq olishi mumkin.</p>
+  <label for="lumi-provider">AI provayderi</label>
+  <select id="lumi-provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
+  <label for="lumi-model">Model nomi</label>
+  <input id="lumi-model" value="gpt-4o-mini" />
+  <label for="lumi-key">API key</label>
+  <input id="lumi-key" type="password" placeholder="API kalitingizni kiriting" autocomplete="off" />
+  <div class="lf-row"><button id="lumi-key-toggle" class="lf-btn secondary">Kalitni ko‘rsatish</button><button id="lumi-save" class="lf-btn">Saqlash</button></div>
+  <div class="lf-row"><button id="lumi-test" class="lf-btn secondary">Ulanishni tekshirish</button><button id="lumi-close" class="lf-btn secondary">Yopish</button></div>
+  <div id="lumi-status"></div>
+ </div>
+</div>
+<div id="lumi-toast"></div>
+<script id="lumi-functional-script">
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var stage=$('stage'),scene=$('scene'),chat=$('lumi-chat-layer'),modal=$('lumi-modal'),thread=$('lumi-thread'),input=$('lumi-input'),status=$('lumi-status');
+if(!stage||!scene||!chat)return;
+var configKey='lumi_ai_config_v1',historyKey='lumi_chat_history_v1',cfg={provider:'openai',model:'gpt-4o-mini',key:''},history=[];
+try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(configKey)||'{}'));history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch(e){}
+$('lumi-provider').value=cfg.provider;$('lumi-model').value=cfg.model;$('lumi-key').value=cfg.key||'';
+function toast(s){var t=$('lumi-toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.style.display='none'},2800)}
+function currentView(){return scene.querySelector('.view.on')}
+function showLayers(){var v=currentView(),isChat=!!(v&&v.querySelector('.piece'));var chatOn=!!(v&&v===scene.querySelectorAll('.view')[1]);chat.classList.toggle('active',chatOn);$('lumi-settings-trigger').classList.toggle('active',!!(v&&v===scene.querySelectorAll('.view')[4]));}
+var mo=new MutationObserver(showLayers);mo.observe(scene,{subtree:true,attributes:true,attributeFilter:['class']});showLayers();
+function addMsg(role,text,save){var d=document.createElement('div');d.className='lf-msg '+role;d.textContent=text;thread.appendChild(d);thread.scrollTop=thread.scrollHeight;if(save!==false){history.push({role:role==='user'?'user':'assistant',content:text});history=history.slice(-50);try{localStorage.setItem(historyKey,JSON.stringify(history))}catch(e){}}}
+history.forEach(function(m){addMsg(m.role==='user'?'user':'ai',m.content,false)});
+function mood(s){s=(s||'').toLowerCase();var m;
+if(/xursand|quvon|zo.r|rahmat|sevind|happy|great|love|😊|😁/.test(s))m={f:'hue-rotate(42deg) saturate(1.35)',n:'quvnoq',c:'#ffb5df'};
+else if(/xafa|yomon|siqil|tushkun|sad|sorry|😢|😭/.test(s))m={f:'hue-rotate(205deg) saturate(1.1)',n:'muloyim',c:'#9bd8ff'};
+else if(/jahli|asab|g.azab|angry|mad|😠/.test(s))m={f:'hue-rotate(315deg) saturate(1.35)',n:'jo‘shqin',c:'#ff9c9c'};
+else if(/hayajon|ajoyib|zo‘r|wow|excited|🔥|🤩/.test(s))m={f:'hue-rotate(275deg) saturate(1.45)',n:'hayajonli',c:'#d8a8ff'};
+else m={f:'hue-rotate(165deg) saturate(1.2)',n:'xotirjam',c:'#9df5ef'};
+scene.style.filter=m.f;document.documentElement.style.setProperty('--lumi-mood',m.c);return m}
+function speak(text){if(!('speechSynthesis'in window)){toast('Bu brauzer ovozli javobni qo‘llamaydi');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=1;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){toast('Ovoz chiqarishda xatolik')}}
+function apiCall(prompt){
+if(!cfg.key){openSettings();throw new Error('Avval AI API kalitini ulang.')}
+var msgs=history.filter(function(m){return m.role==='user'||m.role==='assistant'}).slice(-16);
+if(cfg.provider==='gemini'){
+var model=cfg.model||'gemini-2.5-flash';
+return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(cfg.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:'Sen LUMI nomli mehribon, foydali AI suhbatdoshisan. Foydalanuvchiga o‘zbek tilida, qisqa va tabiiy javob ber. U so‘ramasa uzun yozma.'}]},contents:msgs.map(function(m){return{role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}}),generationConfig:{temperature:.8,maxOutputTokens:700}})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error&&j.error.message||'Gemini API xatosi ('+r.status+')');return j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(function(p){return p.text||''}).join('')||'Javob kelmadi.'})});
+}
+return fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model||'gpt-4o-mini',messages:[{role:'system',content:'Sen LUMI nomli mehribon, foydali AI suhbatdoshisan. Foydalanuvchiga o‘zbek tilida, qisqa va tabiiy javob ber. U so‘ramasa uzun yozma.'}].concat(msgs),temperature:.8,max_tokens:700})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error&&j.error.message||'OpenAI API xatosi ('+r.status+')');return j.choices&&j.choices[0]&&j.choices[0].message.content||'Javob kelmadi.'})});
+}
+var busy=false;
+function send(text,voiceMode){
+text=(text||input.value||'').trim();if(!text||busy)return;
+input.value='';addMsg('user',text);mood(text);busy=true;$('lumi-send').textContent='…';$('lumi-voice-state').textContent='LUMI javob tayyorlamoqda…';
+apiCall(text).then(function(answer){answer=String(answer||'').trim();mood(answer);if(voiceMode){speak(answer);$('lumi-voice-state').textContent='LUMI gapiryapti…';if('speechSynthesis'in window){var wait=setInterval(function(){if(!speechSynthesis.speaking){clearInterval(wait);$('lumi-voice-state').textContent=''}},300)}}else addMsg('ai',answer)}).catch(function(e){toast(e.message||'AI bilan ulanishda xatolik');$('lumi-voice-state').textContent=''}).finally(function(){busy=false;$('lumi-send').textContent='➤';});
+}
+$('lumi-send').addEventListener('click',function(){send(input.value,false)});
+input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send(input.value,false)}});
+function openSettings(){modal.classList.add('active');$('lumi-status').textContent=cfg.key?'API kalit saqlangan.':'API kalit ulanmagan.'}
+$('lumi-settings-trigger').addEventListener('click',openSettings);
+$('lumi-close').addEventListener('click',function(){modal.classList.remove('active')});
+modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.remove('active')});
+$('lumi-provider').addEventListener('change',function(){if(this.value==='gemini'){$('lumi-model').value='gemini-2.5-flash'}else $('lumi-model').value='gpt-4o-mini'});
+$('lumi-key-toggle').addEventListener('click',function(){var k=$('lumi-key');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Kalitni ko‘rsatish':'Kalitni yashirish'});
+$('lumi-save').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim()};if(!cfg.key){status.textContent='API key kiritilmagan.';return}try{localStorage.setItem(configKey,JSON.stringify(cfg));status.textContent='Kalit ushbu brauzerda saqlandi.';toast('AI API sozlamalari saqlandi')}catch(e){status.textContent='Saqlash imkoni bo‘lmadi.'}});
+$('lumi-test').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim()};if(!cfg.key){status.textContent='Avval API key kiriting.';return}status.textContent='Ulanish tekshirilmoqda…';var old=history;history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){status.textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){status.textContent='Ulanish xatosi: '+e.message}).finally(function(){history=old})});
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+$('lumi-mic').addEventListener('click',function(){if(!SR){toast('Ovoz tanish bu brauzerda yo‘q. Xabarni yozib yuboring.');return}if(listening){try{rec.stop()}catch(e){}return}rec=new SR();rec.lang='uz-UZ';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=function(){listening=true;$('lumi-voice-state').textContent='Sizni tinglayapman…';$('lumi-mic').textContent='■'};rec.onerror=function(e){listening=false;$('lumi-voice-state').textContent='';$('lumi-mic').textContent='🎙';toast('Mikrofon xatosi: '+e.error)};rec.onend=function(){listening=false;$('lumi-mic').textContent='🎙'};rec.onresult=function(e){var t=e.results[0][0].transcript;$('lumi-voice-state').textContent='';send(t,true)};try{rec.start()}catch(e){toast('Mikrofonni ishga tushirib bo‘lmadi')}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')modal.classList.remove('active')});
+window.LUMI={openSettings:openSettings,send:send};
+})();
+</script>
 </body>
 </html>
