@@ -623,5 +623,10 @@ body{display:flex!important;align-items:center!important;justify-content:center!
 /* Hide only the tiny fake status strip baked into the hero artwork; leave logo and mascot intact. */
 #scene .view[data-screen="home"]::after{content:"";position:absolute;left:0;right:0;top:0;height:4.7%;background:linear-gradient(180deg,#080a2c 0%,rgba(8,10,44,.94) 75%,rgba(8,10,44,0) 100%);pointer-events:none;z-index:4}
 </style>
+<style id="lumi-hide-artwork-status-v1">
+/* Cover only the fake status strip baked into the wallpaper; preserve real controls and headings. */
+#scene .view::after{content:"";position:absolute;z-index:4;left:0;right:0;top:0;height:4.15%;pointer-events:none;background:linear-gradient(180deg,#080a2b 0%,#090b31 56%,rgba(9,11,49,.94) 76%,rgba(9,11,49,0) 100%)}
+#scene .view .btn{z-index:5}
+</style>
 </body>
 </html>
