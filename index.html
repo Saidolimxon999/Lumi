@@ -206,6 +206,13 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
 <div id="lumi-modal" role="dialog" aria-modal="true" aria-label="AI sozlamalari">
  <div id="lumi-panel">
   <h3>✧ LUMI AI sozlamalari</h3>
+<section id="lumi-install-card" style="margin:12px 0 16px;padding:13px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,rgba(143,67,255,.38),rgba(32,126,255,.34));box-shadow:0 8px 28px rgba(67,92,255,.18)">
+   <h3 style="font-size:15px;margin-bottom:5px">📲 Ilovani telefonga o‘rnatish</h3>
+   <p style="margin-bottom:9px">LUMI’ni telefoningiz bosh ekraniga alohida ilova qilib qo‘shing.</p>
+   <button id="lumi-install" class="lf-btn" style="width:100%;min-height:46px;font-size:13px">⬇ LUMI’ni o‘rnatish</button>
+   <div id="lumi-status" aria-live="polite" style="margin-top:8px"></div>
+  </section>
+
   <p>API kalit faqat shu brauzer qurilmasida saqlanadi. Uni GitHub’ga joylamang yoki boshqalarga yubormang. API ishlatilishi provayder hisobingizdan haq olishi mumkin.</p>
   <label for="lumi-provider">AI provayderi</label>
   <select id="lumi-provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
@@ -233,12 +240,7 @@ ch.addEventListener('animationend',function(e){if(e.animationName=='hop')ch.clas
  <button id="lumi-firebase-save" class="lf-btn" type="button" style="width:100%;min-height:43px;margin-top:8px">Firebase sozlamasini saqlash</button>
  <div id="lumi-firebase-status" aria-live="polite" style="font-size:11px;line-height:1.4;margin-top:8px;color:#eee5ff">Firebase config kiritilmagan. Google orqali kirish hali faollashtirilmagan.</div>
 </section>
-<section id="lumi-install-card" style="margin:12px 0 16px;padding:13px;border:1px solid #ffffff45;border-radius:17px;background:linear-gradient(120deg,#a12eea55,#2678ff55)">
-   <h3 style="font-size:15px;margin-bottom:5px">📲 Ilovani telefonga o‘rnatish</h3>
-   <p style="margin-bottom:9px">LUMI bosh ekranda alohida ilova kabi ochiladi. O‘rnatish uchun quyidagi tugmani bosing.</p>
-   <button id="lumi-install" class="lf-btn" style="width:100%;min-height:46px;font-size:13px">⬇ LUMI’ni o‘rnatish</button>
-   <div id="lumi-status" aria-live="polite" style="margin-top:8px"></div>
-  </section>
+
   <hr style="border-color:#ffffff2b;margin:12px 0 10px">
  </div>
 </div>
