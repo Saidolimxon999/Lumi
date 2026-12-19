@@ -288,7 +288,19 @@ else if(/hayajon|ajoyib|zo‘r|wow|excited|🔥|🤩/.test(s))m={f:'hue-rotate(2
 else m={f:'hue-rotate(165deg) saturate(1.2)',n:'xotirjam',c:'#9df5ef'};
 document.documentElement.style.setProperty('--lumi-mood',m.c);return m}
 var voiceProvider=cfg.key?cfg.provider:(cfg.backupProvider||'openai'),voiceApiKey=cfg.key||cfg.backupKey||'';
-function browserSpeak(text){if(!('speechSynthesis'in window)){toast('Bu brauzer ovozli javobni qo‘llamaydi');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=1;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){toast('Ovoz chiqarishda xatolik')}}
+function browserSpeak(text){
+ if(!('speechSynthesis'in window)){toast('Brauzer ovozli javobni qo‘llamaydi');if(liveActive)scheduleLiveRestart(1200);return}
+ try{
+  clearTimeout(liveRestart);
+  if(liveRec){var old=liveRec;liveRec=null;old.onend=null;try{old.stop()}catch(e){}}
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=0.96;u.pitch=1.02;
+  u.onstart=function(){liveStatus(liveActive?'🔊 LUMI gapiryapti':'')};
+  u.onend=function(){liveStatus(liveActive?'🎙 Yana tinglayapti':'');if(liveActive)scheduleLiveRestart(650)};
+  u.onerror=function(){liveStatus(liveActive?'🎙 Qayta tinglashga tayyor':'');if(liveActive)scheduleLiveRestart(900)};
+  speechSynthesis.speak(u);
+ }catch(e){toast('Ovoz chiqarishda xatolik');if(liveActive)scheduleLiveRestart(900)}
+}
 function speak(text){if(voiceProvider==='gemini'||!voiceApiKey){browserSpeak(text);return}if(voiceProvider==='openai'&&voiceApiKey){fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+voiceApiKey,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'alloy',input:text,instructions:'Speak naturally and warmly in Uzbek.',response_format:'mp3'})}).then(function(r){if(!r.ok)throw new Error('OpenAI ovoz xatosi '+r.status);return r.blob()}).then(function(blob){var url=URL.createObjectURL(blob),audio=new Audio(url);audio.onended=function(){URL.revokeObjectURL(url)};audio.onerror=function(){URL.revokeObjectURL(url);browserSpeak(text)};audio.play().catch(function(){URL.revokeObjectURL(url);browserSpeak(text)})}).catch(function(){browserSpeak(text)});return}browserSpeak(text)}
 function apiCallOnce(prompt){
 if(!cfg.key){openSettings();return Promise.reject(new Error('Avval AI API kalitini ulang.'))}
@@ -335,7 +347,7 @@ function send(text,voiceMode){
   $('lumi-voice-state').textContent='';
   showChatFailure(msg);
   if(/API key|API kalit|Avval AI/i.test(msg))openSettings();
- }).finally(function(){busy=false;$('lumi-send').textContent='➤';});
+ }).finally(function(){busy=false;$('lumi-send').textContent='➤';if(liveActive&&!speechSynthesis.speaking&&!liveRec)scheduleLiveRestart(350);});
 }
 $('lumi-send').addEventListener('click',function(){send(input.value,false)});
 input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send(input.value,false)}});
@@ -350,8 +362,10 @@ $('lumi-test').addEventListener('click',function(){var savedHistory=history;var 
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
 var liveRec=null,liveActive=false,liveRestart=null;
 function liveStatus(t){var el=$('lumi-live-indicator');if(el){el.textContent=t;el.style.display=t?'block':'none'}}
+function scheduleLiveRestart(delay){clearTimeout(liveRestart);if(!liveActive)return;liveRestart=setTimeout(function(){if(liveActive&&!speechSynthesis.speaking)bootLiveRecognition()},delay)}
+function bootLiveRecognition(){if(!liveActive||!SR||speechSynthesis.speaking)return;try{liveRec=new SR();liveRec.lang='uz-UZ';liveRec.continuous=true;liveRec.interimResults=true;liveRec.maxAlternatives=1;liveRec.onresult=function(e){var finalText='',interim='';for(var i=e.resultIndex;i<e.results.length;i++){var part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part+' ';else interim+=part}if(interim)liveStatus('🎙 Tinglayapti…');if(finalText.trim()&&!busy){liveStatus('⏳ Javob tayyorlanmoqda');send(finalText.trim(),true)}};liveRec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopLive();toast('Mikrofon ruxsati berilmadi');return}if(liveActive)scheduleLiveRestart(1200)};liveRec.onend=function(){liveRec=null;if(liveActive&&!speechSynthesis.speaking&&!busy)scheduleLiveRestart(500)};liveRec.start()}catch(e){liveRec=null;if(liveActive)scheduleLiveRestart(1200)}}
 function stopLive(){liveActive=false;clearTimeout(liveRestart);liveRestart=null;if(liveRec){var old=liveRec;liveRec=null;old.onend=null;old.onerror=null;try{old.stop()}catch(e){}}if(rec&&listening){try{rec.onend=null;rec.stop()}catch(e){}listening=false;$('lumi-mic').textContent='🎙'}liveStatus('');var homeMic=document.querySelector('#scene .view .btn.lumi-mic-active');if(homeMic){homeMic.classList.remove('lumi-mic-active');homeMic.setAttribute('aria-pressed','false')}toast('Mikrofon to‘xtatildi')}
-function startLive(){if(!SR){toast('Doimiy mikrofon uchun Chrome kabi Speech Recognition qo‘llaydigan brauzer kerak.');return}if(!window.isSecureContext){toast('Mikrofon uchun HTTPS kerak.');return}if(liveActive){stopLive();return}liveActive=true;liveStatus('🎙 LUMI tinglayapti');function boot(){if(!liveActive)return;liveRec=new SR();liveRec.lang='uz-UZ';liveRec.continuous=true;liveRec.interimResults=true;liveRec.maxAlternatives=1;liveRec.onresult=function(e){var finalText='';var interim='';for(var i=e.resultIndex;i<e.results.length;i++){var piece=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=piece+' ';else interim+=piece}liveStatus(finalText?'🎙 Ovoz qabul qilindi':'🎙 Tinglayapti'+(interim?' · '+interim:''));if(finalText.trim())send(finalText.trim(),true)};liveRec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopLive();toast('Mikrofon ruxsati berilmadi');return}};liveRec.onend=function(){if(liveActive)liveRestart=setTimeout(boot,500)};try{liveRec.start()}catch(e){if(liveActive)liveRestart=setTimeout(boot,900)}}boot();toast('Doimiy mikrofon yoqildi. O‘chirish uchun bosh menyudagi mikrofonni bosing.')}
+function startLive(){if(!SR){toast('Bu brauzer jonli ovoz tanishni qo‘llamaydi. Chrome’da sinab ko‘ring.');return}if(!window.isSecureContext){toast('Mikrofon uchun HTTPS kerak.');return}if(liveActive)return;liveActive=true;liveStatus('🎙 LUMI tinglayapti');bootLiveRecognition();toast('Jonli suhbat yoqildi. Gapiring; LUMI javob bergach yana tinglaydi.')}
 window.LUMI=window.LUMI||{};window.LUMI.toggleLiveMic=function(){if(liveActive){stopLive();return}startLive();var homeMic=document.querySelector('#scene .view .btn');if(homeMic){var all=Array.prototype.slice.call(document.querySelectorAll('#scene .view .btn'));var candidate=all.find(function(el){var r=el.getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect();var x=(r.left+r.width/2-s.left)/s.width,y=(r.top+r.height/2-s.top)/s.height;return x>.42&&x<.58&&y>.62&&y<.84&&r.width/s.width>.2});if(candidate){candidate.classList.add('lumi-mic-active');candidate.setAttribute('aria-pressed','true')}}};window.addEventListener('pagehide',function(){liveActive=false;clearTimeout(liveRestart);if(liveRec){liveRec.onend=null;try{liveRec.stop()}catch(e){}liveRec=null}if(rec&&listening){rec.onend=null;try{rec.stop()}catch(e){}listening=false}});
 $('lumi-mic').addEventListener('click',function(){if(!SR){toast('Ovoz tanish bu brauzerda yo‘q. Xabarni yozib yuboring.');return}if(listening){try{rec.stop()}catch(e){}return}rec=new SR();rec.lang='uz-UZ';rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=function(){listening=true;$('lumi-voice-state').textContent='Sizni tinglayapman…';$('lumi-mic').textContent='■'};rec.onerror=function(e){listening=false;$('lumi-voice-state').textContent='';$('lumi-mic').textContent='🎙';toast('Mikrofon xatosi: '+e.error)};rec.onend=function(){listening=false;$('lumi-mic').textContent='🎙'};rec.onresult=function(e){var t=e.results[0][0].transcript;$('lumi-voice-state').textContent='';send(t,true)};try{rec.start()}catch(e){toast('Mikrofonni ishga tushirib bo‘lmadi')}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')modal.classList.remove('active')});
@@ -642,6 +656,9 @@ body::before{content:"";position:fixed;inset:-22px;z-index:-1;pointer-events:non
 #scene .view .btn.lumi-mic-active{filter:drop-shadow(0 0 12px #ff48db) brightness(1.2)!important;animation:lumi-mic-pulse 1.25s ease-in-out infinite alternate}
 @keyframes lumi-mic-pulse{from{opacity:.82}to{opacity:1}}
 #lumi-live-indicator{pointer-events:none}
+</style>
+<style id="lumi-live-dialog-v25">
+#lumi-live-indicator{position:fixed;z-index:10050;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);transform:translateX(-50%);max-width:88vw;padding:9px 15px;border:1px solid #ffffff55;border-radius:22px;background:rgba(13,12,55,.9);color:#fff;font:600 13px/1.3 system-ui;box-shadow:0 8px 28px #0005;pointer-events:none}
 </style>
 </body>
 </html>
