@@ -242,7 +242,9 @@ else if(/jahli|asab|g.azab|angry|mad|😠/.test(s))m={f:'hue-rotate(315deg) satu
 else if(/hayajon|ajoyib|zo‘r|wow|excited|🔥|🤩/.test(s))m={f:'hue-rotate(275deg) saturate(1.45)',n:'hayajonli',c:'#d8a8ff'};
 else m={f:'hue-rotate(165deg) saturate(1.2)',n:'xotirjam',c:'#9df5ef'};
 scene.style.filter=m.f;document.documentElement.style.setProperty('--lumi-mood',m.c);return m}
-function speak(text){if(!('speechSynthesis'in window)){toast('Bu brauzer ovozli javobni qo‘llamaydi');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=1;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){toast('Ovoz chiqarishda xatolik')}}
+var voiceProvider='openai';
+function browserSpeak(text){if(!('speechSynthesis'in window)){toast('Bu brauzer ovozli javobni qo‘llamaydi');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=1;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){toast('Ovoz chiqarishda xatolik')}}
+function speak(text){if(voiceProvider==='openai'&&cfg.key){fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'alloy',input:text,instructions:'Speak naturally and warmly in Uzbek.',response_format:'mp3'})}).then(function(r){if(!r.ok)throw new Error('OpenAI ovoz xatosi '+r.status);return r.blob()}).then(function(blob){var url=URL.createObjectURL(blob),audio=new Audio(url);audio.onended=function(){URL.revokeObjectURL(url)};audio.onerror=function(){URL.revokeObjectURL(url);browserSpeak(text)};audio.play().catch(function(){URL.revokeObjectURL(url);browserSpeak(text)})}).catch(function(){browserSpeak(text)});return}browserSpeak(text)}
 function apiCallOnce(prompt){
 if(!cfg.key){openSettings();return Promise.reject(new Error('Avval AI API kalitini ulang.'))}
 var msgs=history.filter(function(m){return m.role==='user'||m.role==='assistant'}).slice(-16);
@@ -256,9 +258,9 @@ function apiCall(prompt){
  var primary={provider:cfg.provider,model:cfg.model,key:cfg.key};
  var backup={provider:cfg.backupProvider,model:cfg.backupModel,key:cfg.backupKey};
  if(!primary.key&&!backup.key){openSettings();return Promise.reject(new Error('Asosiy yoki zahiraviy API key kiriting.'))}
- if(primary.key){return apiCallOnce(prompt).catch(function(firstError){if(!backup.key)throw firstError;cfg.provider=backup.provider;cfg.model=backup.model;cfg.key=backup.key;return apiCallOnce(prompt).catch(function(secondError){throw new Error('Asosiy API ishlamadi: '+firstError.message+' | Zahiraviy API ham ishlamadi: '+secondError.message)}).finally(function(){cfg.provider=primary.provider;cfg.model=primary.model;cfg.key=primary.key})})}
+ if(primary.key){return apiCallOnce(prompt).then(function(answer){voiceProvider=primary.provider;return answer}).catch(function(firstError){if(!backup.key)throw firstError;cfg.provider=backup.provider;cfg.model=backup.model;cfg.key=backup.key;return apiCallOnce(prompt).then(function(answer){voiceProvider=backup.provider;return answer}).catch(function(secondError){throw new Error('Asosiy API ishlamadi: '+firstError.message+' | Zahiraviy API ham ishlamadi: '+secondError.message)}).finally(function(){cfg.provider=primary.provider;cfg.model=primary.model;cfg.key=primary.key})})}
  cfg.provider=backup.provider;cfg.model=backup.model;cfg.key=backup.key;
- return apiCallOnce(prompt).finally(function(){cfg.provider=primary.provider;cfg.model=primary.model;cfg.key=primary.key});
+ return apiCallOnce(prompt).then(function(answer){voiceProvider=backup.provider;return answer}).finally(function(){cfg.provider=primary.provider;cfg.model=primary.model;cfg.key=primary.key});
 }
 var busy=false;
 function send(text,voiceMode){
@@ -275,7 +277,7 @@ modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.r
 $('lumi-provider').addEventListener('change',function(){if(this.value==='gemini'){$('lumi-model').value='gemini-2.5-flash'}else $('lumi-model').value='gpt-4o-mini'});
 $('lumi-key-toggle').addEventListener('click',function(){var k=$('lumi-key');k.type=k.type==='password'?'text':'password';this.textContent=k.type==='password'?'Kalitni ko‘rsatish':'Kalitni yashirish'});
 $('lumi-save').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim(),backupProvider:$('lumi-backup-provider').value,backupModel:$('lumi-backup-model').value.trim(),backupKey:$('lumi-backup-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Kamida bitta API key kiriting.';return}try{localStorage.setItem(configKey,JSON.stringify(cfg));status.textContent='Asosiy va zahiraviy API sozlamalari saqlandi.';toast('AI API sozlamalari saqlandi')}catch(e){status.textContent='Saqlash imkoni bo‘lmadi.'}});
-$('lumi-test').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim()};if(!cfg.key){status.textContent='Avval API key kiriting.';return}status.textContent='Ulanish tekshirilmoqda…';var old=history;history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){status.textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){status.textContent='Ulanish xatosi: '+e.message}).finally(function(){history=old})});
+$('lumi-test').addEventListener('click',function(){cfg={provider:$('lumi-provider').value,model:$('lumi-model').value.trim(),key:$('lumi-key').value.trim()};if(!cfg.key&&!cfg.backupKey){status.textContent='Avval kamida bitta API key kiriting.';return}status.textContent='Ulanish tekshirilmoqda…';var old=history;history=[{role:'user',content:'Faqat OK deb javob ber.'}];apiCall('Faqat OK deb javob ber.').then(function(x){status.textContent='Ulanish muvaffaqiyatli: '+x.slice(0,80)}).catch(function(e){status.textContent='Ulanish xatosi: '+e.message}).finally(function(){history=old})});
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
 var liveRec=null,liveActive=false,liveRestart=null;
 function liveStatus(t){var el=$('lumi-live-indicator');if(el){el.textContent=t;el.style.display=t?'block':'none'}}
