@@ -299,26 +299,28 @@ function finishSpeech(){
 }
 function browserSpeak(text){
  return new Promise(function(resolve){
-  if(!('speechSynthesis'in window)){toast('Brauzer ovozli javobni qo‘llamaydi');finishSpeech();resolve();return}
+  var settled=false,watchdog=null;
+  function done(){if(settled)return;settled=true;clearTimeout(watchdog);liveStatus(liveActive?'🎙 Yana tinglayapti':'');finishSpeech();resolve()}
+  if(!('speechSynthesis'in window)){toast('Brauzer ovozli javobni qo‘llamaydi');done();return}
   try{
    stopRecognitionForSpeech();speakingAudio=true;speechSynthesis.cancel();
    var u=new SpeechSynthesisUtterance(text);u.lang='uz-UZ';u.rate=0.96;u.pitch=1.02;
    u.onstart=function(){liveStatus(liveActive?'🔊 LUMI gapiryapti':'')};
-   u.onend=function(){liveStatus(liveActive?'🎙 Yana tinglayapti':'');finishSpeech();resolve()};
-   u.onerror=function(){liveStatus('');finishSpeech();resolve()};
+   u.onend=done;u.onerror=done;
+   watchdog=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}done()},18000);
    speechSynthesis.speak(u);
-  }catch(e){finishSpeech();resolve()}
+  }catch(e){done()}
  });
 }
 function speak(text){
  if(voiceProvider!=='openai'||!voiceApiKey)return browserSpeak(text);
  stopRecognitionForSpeech();speakingAudio=true;
- return fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+voiceApiKey,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'alloy',input:text,instructions:'Speak naturally and warmly in Uzbek.',response_format:'mp3'})})
+ return apiFetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Authorization':'Bearer '+voiceApiKey,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'alloy',input:text,instructions:'Speak naturally and warmly in Uzbek.',response_format:'mp3'})})
  .then(function(r){if(!r.ok)throw new Error('OpenAI ovoz xatosi '+r.status);return r.blob()})
  .then(function(blob){return new Promise(function(resolve){var url=URL.createObjectURL(blob);audioPlayer=new Audio(url);audioPlayer.onended=function(){URL.revokeObjectURL(url);audioPlayer=null;finishSpeech();resolve()};audioPlayer.onerror=function(){URL.revokeObjectURL(url);audioPlayer=null;browserSpeak(text).then(resolve)};audioPlayer.play().catch(function(){URL.revokeObjectURL(url);audioPlayer=null;browserSpeak(text).then(resolve)})})})
  .catch(function(){return browserSpeak(text)});
 }
-function apiFetch(url,options){var controller=typeof AbortController!=='undefined'?new AbortController():null;var timer=setTimeout(function(){if(controller)controller.abort()},22000);if(controller)options.signal=controller.signal;return fetch(url,options).finally(function(){clearTimeout(timer)})}
+function apiFetch(url,options){var controller=typeof AbortController!=='undefined'?new AbortController():null;var timer=setTimeout(function(){if(controller)controller.abort()},18000);if(controller)options.signal=controller.signal;return fetch(url,options).finally(function(){clearTimeout(timer)})}
 function apiCallOnce(prompt){
 if(!cfg.key){openSettings();return Promise.reject(new Error('Avval AI API kalitini ulang.'))}
 var msgs=history.filter(function(m){return m.role==='user'||m.role==='assistant'}).slice(-8);
@@ -380,7 +382,7 @@ var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listeni
 var liveRec=null,liveActive=false,liveRestart=null;
 function liveStatus(t){var el=$('lumi-live-indicator');if(el){el.textContent=t;el.style.display=t?'block':'none'}}
 function scheduleLiveRestart(delay){clearTimeout(liveRestart);if(!liveActive||speakingAudio)return;liveRestart=setTimeout(function(){if(liveActive&&!speakingAudio&&!(window.speechSynthesis&&speechSynthesis.speaking))bootLiveRecognition()},delay)}
-function bootLiveRecognition(){if(!liveActive||!SR||speakingAudio||(window.speechSynthesis&&speechSynthesis.speaking))return;try{liveRec=new SR();liveRec.lang='uz-UZ';liveRec.continuous=true;liveRec.interimResults=true;liveRec.maxAlternatives=1;liveRec.onresult=function(e){var finalText='',interim='';for(var i=e.resultIndex;i<e.results.length;i++){var part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part+' ';else interim+=part}if(interim)liveStatus('🎙 Tinglayapti…');if(finalText.trim()&&!busy){liveStatus('⏳ Javob tayyorlanmoqda');send(finalText.trim(),true)}};liveRec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopLive();toast('Mikrofon ruxsati berilmadi');return}if(liveActive)scheduleLiveRestart(1200)};liveRec.onend=function(){liveRec=null;if(liveActive&&!speakingAudio&&!(window.speechSynthesis&&speechSynthesis.speaking)&&!busy)scheduleLiveRestart(500)};liveRec.start()}catch(e){liveRec=null;if(liveActive)scheduleLiveRestart(1200)}}
+function bootLiveRecognition(){if(!liveActive||!SR||speakingAudio||(window.speechSynthesis&&speechSynthesis.speaking))return;try{liveRec=new SR();liveRec.lang='uz-UZ';liveRec.continuous=true;liveRec.interimResults=true;liveRec.maxAlternatives=1;liveRec.onresult=function(e){var finalText='',interim='';for(var i=e.resultIndex;i<e.results.length;i++){var part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part+' ';else interim+=part}if(interim)liveStatus('🎙 Tinglayapti…');if(finalText.trim()&&!busy){liveStatus('⏳ Javob tayyorlanmoqda');stopRecognitionForSpeech();send(finalText.trim(),true)}};liveRec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopLive();toast('Mikrofon ruxsati berilmadi');return}if(liveActive)scheduleLiveRestart(1200)};liveRec.onend=function(){liveRec=null;if(liveActive&&!speakingAudio&&!(window.speechSynthesis&&speechSynthesis.speaking)&&!busy)scheduleLiveRestart(500)};liveRec.start()}catch(e){liveRec=null;if(liveActive)scheduleLiveRestart(1200)}}
 function stopLive(){liveActive=false;clearTimeout(liveRestart);liveRestart=null;if(liveRec){var old=liveRec;liveRec=null;old.onend=null;old.onerror=null;try{old.stop()}catch(e){}}if(rec&&listening){try{rec.onend=null;rec.stop()}catch(e){}listening=false;$('lumi-mic').textContent='🎙'}liveStatus('');var homeMic=document.querySelector('#scene .view .btn.lumi-mic-active');if(homeMic){homeMic.classList.remove('lumi-mic-active');homeMic.setAttribute('aria-pressed','false')}toast('Mikrofon to‘xtatildi')}
 function startLive(){if(!SR){toast('Bu brauzer jonli ovoz tanishni qo‘llamaydi. Chrome’da sinab ko‘ring.');return}if(!window.isSecureContext){toast('Mikrofon uchun HTTPS kerak.');return}if(liveActive)return;liveActive=true;liveStatus('🎙 LUMI tinglayapti');bootLiveRecognition();toast('Jonli suhbat yoqildi. Gapiring; LUMI javob bergach yana tinglaydi.')}
 window.LUMI=window.LUMI||{};window.LUMI.toggleLiveMic=function(){if(liveActive){stopLive();return}startLive();var homeMic=document.querySelector('#scene .view .btn');if(homeMic){var all=Array.prototype.slice.call(document.querySelectorAll('#scene .view .btn'));var candidate=all.find(function(el){var r=el.getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect();var x=(r.left+r.width/2-s.left)/s.width,y=(r.top+r.height/2-s.top)/s.height;return x>.42&&x<.58&&y>.62&&y<.84&&r.width/s.width>.2});if(candidate){candidate.classList.add('lumi-mic-active');candidate.setAttribute('aria-pressed','true')}}};window.addEventListener('pagehide',function(){liveActive=false;clearTimeout(liveRestart);if(liveRec){liveRec.onend=null;try{liveRec.stop()}catch(e){}liveRec=null}if(rec&&listening){rec.onend=null;try{rec.stop()}catch(e){}listening=false}});
@@ -418,7 +420,7 @@ $('lumi-install').addEventListener('click',function(){
   status.textContent='LUMI allaqachon ilova sifatida o‘rnatilgan.';
  }else installHelp();
 });
-if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
+if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){})})}
 })();
 </script>
 
